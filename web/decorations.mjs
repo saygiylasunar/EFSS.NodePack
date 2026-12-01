@@ -55,13 +55,20 @@ export function getColorPreset(node) {
 export function applyColorPreset(node, presetId) {
   if (!node || (presetId !== null && !COLOR_BY_ID.has(presetId))) return false;
   const preset = presetId === null ? null : COLOR_BY_ID.get(presetId);
-  if (typeof node.setColorOption === "function") {
-    node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null);
-  } else {
-    node.color = preset?.color;
-    node.bgcolor = preset?.bgcolor;
+  try {
+    if (typeof node.setColorOption === "function") {
+      node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null);
+    } else {
+      node.color = preset?.color;
+      node.bgcolor = preset?.bgcolor;
+    }
+    return preset
+      ? node.color === preset.color && node.bgcolor === preset.bgcolor
+      : node.color == null && node.bgcolor == null;
+  } catch {
+    // Native setters may reject or partially apply a change.
+    return false;
   }
-  return true;
 }
 
 export function applyNodeIcon(node, iconId) {

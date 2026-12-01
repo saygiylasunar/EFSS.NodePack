@@ -47,7 +47,11 @@ test("colors use native node fields, do not mutate titles or unrelated propertie
 test("existing native color setter is preferred, removal uses null", () => {
   const received = [];
   const node = {
-    setColorOption(option) { received.push(option); },
+    setColorOption(option) {
+      received.push(option);
+      this.color = option?.color;
+      this.bgcolor = option?.bgcolor;
+    },
   };
   assert.equal(applyColorPreset(node, "noir"), true);
   assert.deepEqual(received[0], {
@@ -272,4 +276,16 @@ test("title wrapper isolates a failing canvas save without calling restore", () 
   applyNodeIcon(node, "flower");
   const ctx = { save() { throw Error("lost context"); }, restore() { assert.fail("unmatched restore"); }, beginPath() {}, arc() {}, fill() {}, stroke() {}, fillText() {} };
   assert.equal(composeTitleRenderer(() => 17).call(node, ctx), 17);
+});
+
+test("native color refusal, partial writes and exceptions are reported", () => {
+  const node = fixture();
+  node.setColorOption = () => {};
+  assert.equal(applyColorPreset(node, "teal"), false);
+  node.setColorOption = (option) => { node.color = option.color; };
+  assert.equal(applyColorPreset(node, "teal"), false);
+  node.setColorOption = () => { throw Error("native rejection"); };
+  assert.equal(applyColorPreset(node, "teal"), false);
+  node.setColorOption = () => { node.color = null; node.bgcolor = null; };
+  assert.equal(applyColorPreset(node, null), true);
 });

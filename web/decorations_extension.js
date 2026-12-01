@@ -155,7 +155,7 @@ function openAppearanceDialog(node) {
     // Re-selecting the current preset/icon is not a workflow change.
     const changeColor = colorTouched && (
       draftColor === null
-        ? node.color !== undefined || node.bgcolor !== undefined
+        ? node.color != null || node.bgcolor != null
         : getColorPreset(node)?.id !== draftColor
     );
     const changeIcon = iconTouched &&
@@ -166,7 +166,12 @@ function openAppearanceDialog(node) {
     }
     node.graph?.beforeChange?.(node);
     try {
-      if (changeColor) applyColorPreset(node, draftColor);
+      if (changeColor && !applyColorPreset(node, draftColor)) {
+        status.textContent = "Node rejected the color change. Close and reopen.";
+        node.setDirtyCanvas?.(true, true);
+        app.graph?.change?.();
+        return;
+      }
       if (changeIcon) {
         if (!applyNodeIcon(node, draftIcon)) {
           status.textContent = "Node rejected the icon change. Close and reopen.";
