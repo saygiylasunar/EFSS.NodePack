@@ -5,19 +5,12 @@
 import { app } from "../../scripts/app.js";
 import {
   COLOR_PRESETS, ICON_PRESETS, nodeIdLabel, getIcon,
-  getColorPreset, applyColorPreset, applyNodeIcon, composeTitleRenderer,
+  getColorPreset, applyColorPreset, applyNodeIcon, syncNodeIconRenderer,
   appearanceConflict,
 } from "./decorations.mjs";
 
-const installed = new WeakSet();
 const openDialogs = new WeakMap();
 const CSS_ID = "efss-appearance-styles";
-
-function installIconRenderer(node) {
-  if (!node || installed.has(node) || !getIcon(node)) return;
-  node.onDrawTitle = composeTitleRenderer(node.onDrawTitle);
-  installed.add(node);
-}
 
 function loadStyles() {
   if (document.getElementById(CSS_ID)) return;
@@ -174,7 +167,7 @@ function openAppearanceDialog(node) {
         rejection = "Node rejected the icon change.";
       }
       // A native setter may have changed metadata before rejecting it.
-      if (changeIcon) installIconRenderer(node);
+      if (changeIcon) syncNodeIconRenderer(node);
     } finally {
       graph?.afterChange?.();
       node.setDirtyCanvas?.(true, true);
@@ -212,11 +205,11 @@ app.registerExtension({
   },
   nodeCreated(node) {
     // Only icon-bearing nodes are wrapped; ordinary nodes are not modified.
-    installIconRenderer(node);
+    syncNodeIconRenderer(node);
   },
   loadedGraphNode(node) {
     // Workflow restoration happens after the constructor; read properties now.
-    installIconRenderer(node);
+    syncNodeIconRenderer(node);
   },
   getNodeMenuItems(node) {
     if (!node || node.id === undefined) return [];

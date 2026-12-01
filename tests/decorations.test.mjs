@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   COLOR_PRESETS, ICON_PRESETS, nodeIdLabel, getIcon, getColorPreset,
-  applyColorPreset, applyNodeIcon, drawNodeIcon, appearanceConflict, composeTitleRenderer,
+  applyColorPreset, applyNodeIcon, drawNodeIcon, appearanceConflict, composeTitleRenderer, syncNodeIconRenderer,
 } from "../web/decorations.mjs";
 
 function fixture() {
@@ -305,4 +305,37 @@ test("native property setter owns property initialization", () => {
   const node = { setProperty() { assert.equal(this.properties, undefined); } };
   assert.equal(applyNodeIcon(node, "star"), false);
   assert.equal(node.properties, undefined);
+});
+
+test("icon callback is installed once and restored when the icon is removed", () => {
+  const node = fixture();
+  const original = () => 42;
+  node.onDrawTitle = original;
+  applyNodeIcon(node, "star");
+  assert.equal(syncNodeIconRenderer(node), true);
+  const wrapper = node.onDrawTitle;
+  assert.notEqual(wrapper, original);
+  assert.equal(syncNodeIconRenderer(node), true);
+  assert.equal(node.onDrawTitle, wrapper);
+  applyNodeIcon(node, null);
+  assert.equal(syncNodeIconRenderer(node), true);
+  assert.equal(node.onDrawTitle, original);
+});
+
+test("removing an icon restores inherited callbacks and respects foreign replacements", () => {
+  const original = () => 17;
+  const node = Object.assign(Object.create({ onDrawTitle: original }), fixture());
+  applyNodeIcon(node, "flower");
+  assert.equal(syncNodeIconRenderer(node), true);
+  applyNodeIcon(node, null);
+  assert.equal(syncNodeIconRenderer(node), true);
+  assert.equal(Object.hasOwn(node, "onDrawTitle"), false);
+  assert.equal(node.onDrawTitle, original);
+  applyNodeIcon(node, "star");
+  syncNodeIconRenderer(node);
+  const foreign = () => 99;
+  node.onDrawTitle = foreign;
+  applyNodeIcon(node, null);
+  assert.equal(syncNodeIconRenderer(node), false);
+  assert.equal(node.onDrawTitle, foreign);
 });

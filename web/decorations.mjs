@@ -147,3 +147,44 @@ export function composeTitleRenderer(original) {
     return result;
   };
 }
+
+const titleRenderers = new WeakMap();
+
+/**
+ * Install or remove only our own node-local callback. If another extension
+ * replaces it, leave that callback alone: it may already delegate to ours.
+ */
+export function syncNodeIconRenderer(node) {
+  if (!node) return false;
+  try {
+    const previous = titleRenderers.get(node);
+    if (previous) {
+      if (node.onDrawTitle !== previous.wrapper) return false;
+      if (getIcon(node)) return true;
+      if (previous.descriptor) {
+        Object.defineProperty(node, "onDrawTitle", previous.descriptor);
+      } else {
+        delete node.onDrawTitle;
+      }
+      titleRenderers.delete(node);
+      return true;
+    }
+    if (!getIcon(node)) return false;
+    const descriptor = Object.getOwnPropertyDescriptor(node, "onDrawTitle");
+    // Accessor-backed callbacks are owned by the host; do not replace them.
+    if (descriptor && !("value" in descriptor)) return false;
+    const wrapper = composeTitleRenderer(node.onDrawTitle);
+    if (descriptor) {
+      Object.defineProperty(node, "onDrawTitle", { ...descriptor, value: wrapper });
+    } else {
+      Object.defineProperty(node, "onDrawTitle", {
+        value: wrapper, writable: true, configurable: true, enumerable: false,
+      });
+    }
+    titleRenderers.set(node, { descriptor, wrapper });
+    return true;
+  } catch {
+    // Optional visual behavior must not break node creation or restoration.
+    return false;
+  }
+}
