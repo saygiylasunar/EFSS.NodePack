@@ -73,15 +73,20 @@ export function applyColorPreset(node, presetId) {
 
 export function applyNodeIcon(node, iconId) {
   if (!node || (iconId !== null && !ICON_BY_ID.has(iconId))) return false;
-  if (!node.properties || typeof node.properties !== "object") node.properties = {};
   // An empty string is intentional, serializable "no icon".
   const value = iconId ?? "";
-  if (typeof node.setProperty === "function") {
-    node.setProperty("efssNodeIcon", value);
-  } else {
-    node.properties.efssNodeIcon = value;
+  try {
+    if (typeof node.setProperty === "function") {
+      node.setProperty("efssNodeIcon", value);
+    } else {
+      if (!node.properties || typeof node.properties !== "object") node.properties = {};
+      node.properties.efssNodeIcon = value;
+    }
+    return node.properties?.efssNodeIcon === value;
+  } catch {
+    // Do not bypass a native rejection or write to frozen metadata.
+    return false;
   }
-  return node.properties?.efssNodeIcon === value;
 }
 
 /** Draw a minimal glyph in Classic LiteGraph's title band. */

@@ -164,27 +164,26 @@ function openAppearanceDialog(node) {
       dialog.close();
       return;
     }
-    node.graph?.beforeChange?.(node);
+    const graph = node.graph ?? app.graph;
+    let rejection = "";
+    graph?.beforeChange?.(node);
     try {
       if (changeColor && !applyColorPreset(node, draftColor)) {
-        status.textContent = "Node rejected the color change. Close and reopen.";
-        node.setDirtyCanvas?.(true, true);
-        app.graph?.change?.();
-        return;
+        rejection = "Node rejected the color change.";
+      } else if (changeIcon && !applyNodeIcon(node, draftIcon)) {
+        rejection = "Node rejected the icon change.";
       }
-      if (changeIcon) {
-        if (!applyNodeIcon(node, draftIcon)) {
-          status.textContent = "Node rejected the icon change. Close and reopen.";
-          node.setDirtyCanvas?.(true, true);
-          return;
-        }
-        installIconRenderer(node);
-      }
+      // A native setter may have changed metadata before rejecting it.
+      if (changeIcon) installIconRenderer(node);
     } finally {
-      node.graph?.afterChange?.();
+      graph?.afterChange?.();
+      node.setDirtyCanvas?.(true, true);
+      graph?.change?.();
     }
-    node.setDirtyCanvas?.(true, true);
-    app.graph?.change?.();
+    if (rejection) {
+      status.textContent = rejection + " Some changes may remain. Close and reopen.";
+      return;
+    }
     dialog.close();
   });
   controls.append(cancel, apply);

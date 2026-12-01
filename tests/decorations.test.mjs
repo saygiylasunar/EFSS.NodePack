@@ -289,3 +289,20 @@ test("native color refusal, partial writes and exceptions are reported", () => {
   node.setColorOption = () => { node.color = null; node.bgcolor = null; };
   assert.equal(applyColorPreset(node, null), true);
 });
+
+test("throwing native property setters and frozen metadata fail without bypass", () => {
+  const node = fixture();
+  node.setProperty = () => { throw Error("rejected"); };
+  assert.equal(applyNodeIcon(node, "star"), false);
+  assert.deepEqual(node.properties, { custom: "unchanged" });
+  delete node.setProperty;
+  Object.freeze(node.properties);
+  assert.equal(applyNodeIcon(node, "star"), false);
+  assert.deepEqual(node.properties, { custom: "unchanged" });
+});
+
+test("native property setter owns property initialization", () => {
+  const node = { setProperty() { assert.equal(this.properties, undefined); } };
+  assert.equal(applyNodeIcon(node, "star"), false);
+  assert.equal(node.properties, undefined);
+});
