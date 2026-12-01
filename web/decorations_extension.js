@@ -42,6 +42,7 @@ function openAppearanceDialog(node) {
     return;
   }
   loadStyles();
+  const initialGraph = node.graph;
   const initial = {
     color: node.color,
     bgcolor: node.bgcolor,
@@ -150,6 +151,13 @@ function openAppearanceDialog(node) {
   const controls = element("div", "efss-appearance-buttons");
   const cancel = button("Cancel", "efss-appearance-button", () => dialog.close());
   const apply = button("Apply", "efss-appearance-button efss-appearance-primary", () => {
+    // A dialog may outlive a removed node or a replaced workflow.
+    if (node.graph !== initialGraph || (initialGraph &&
+        typeof initialGraph.getNodeById === "function" &&
+        initialGraph.getNodeById(node.id) !== node)) {
+      status.textContent = "Node is no longer in the original graph. Close and reopen.";
+      return;
+    }
     // Only guard fields that this dialog intends to write. An unrelated
     // appearance update must not block a legitimate independent edit.
     if (appearanceConflict(node, initial, {
@@ -204,10 +212,16 @@ function openAppearanceDialog(node) {
     openDialogs.delete(node);
     dialog.remove();
   }, { once: true });
-  if (typeof dialog.showModal === "function") {
+  try {
+    if (typeof dialog.showModal !== "function") {
+      throw new Error("Native dialog API unavailable");
+    }
     dialog.showModal();
-  } else {
-    dialog.setAttribute("open", "");
+  } catch {
+    // Do not leave an unusable dialog or stale registry entry in the DOM.
+    openDialogs.delete(node);
+    dialog.remove();
+    console.warn("[EFSS] Node appearance requires the native dialog API.");
   }
 }
 
