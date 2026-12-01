@@ -163,3 +163,11 @@
   background: var(--efss-appearance-accent);
   color: #0a2729;
 }
+
+.efss-appearance-keep {
+  border-style: dashed;
+}
+.efss-appearance-dialog [aria-pressed="true"]:focus-visible {
+  outline: 3px double var(--efss-appearance-accent);
+  outline-offset: 3px;
+}

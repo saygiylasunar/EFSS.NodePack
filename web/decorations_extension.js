@@ -48,7 +48,9 @@ function openAppearanceDialog(node) {
     icon: node.properties?.efssNodeIcon,
   };
   const originalPreset = getColorPreset(node);
-  let draftColor = originalPreset?.id ?? null;
+  const hasCustomColor = !originalPreset && (node.color != null || node.bgcolor != null);
+  // Undefined means keep existing custom colors, not reset to Default.
+  let draftColor = hasCustomColor ? undefined : (originalPreset?.id ?? null);
   let draftIcon = getIcon(node)?.id ?? null;
   let colorTouched = false;
   let iconTouched = false;
@@ -101,9 +103,18 @@ function openAppearanceDialog(node) {
   }
   colorSection.append(colors);
   updateSelection(colorButtons, draftColor);
-  if (!originalPreset && node.color) {
+  if (hasCustomColor) {
+    const keep = button("Keep custom", "efss-appearance-icon efss-appearance-keep", () => {
+      draftColor = undefined;
+      colorTouched = false;
+      updateSelection(colorButtons, draftColor);
+    });
+    keep.title = "Preserve the original header and body colors";
+    colorButtons.push([keep, undefined]);
+    colors.prepend(keep);
+    updateSelection(colorButtons, draftColor);
     colorSection.append(element("p", "efss-appearance-hint",
-      "Current custom color is preserved unless you pick a swatch."));
+      "Keep custom preserves your original colors. Default removes overrides."));
   }
 
   const iconSection = element("fieldset", "efss-appearance-fieldset");
@@ -134,6 +145,8 @@ function openAppearanceDialog(node) {
   const footer = element("footer", "efss-appearance-footer");
   const status = element("span", "efss-appearance-status",
     "Only explicit changes will be applied.");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
   const controls = element("div", "efss-appearance-buttons");
   const cancel = button("Cancel", "efss-appearance-button", () => dialog.close());
   const apply = button("Apply", "efss-appearance-button efss-appearance-primary", () => {
