@@ -2,10 +2,11 @@
 
 **A focused Markdown note node, optional node appearance tools, and six opt-in ComfyUI color palettes.**
 
-EFSS.NodePack deliberately keeps the two features independent:
+EFSS.NodePack keeps its Markdown, appearance tools and palettes independent:
 
 - **EFSS Markdown Note** is a normal Python-backed ComfyUI node. Its source text lives in ComfyUI's native `markdown` widget and is saved with the workflow. Its output is the *original, unmodified* Markdown string. Nothing is parsed on the server.
 - **EFSS Markdown editor** is an optional frontend enhancement. Right-click an EFSS Markdown Note → **Edit EFSS Markdown** for a source editor with safe live preview and small formatting controls. Editing is transactional: **Apply** saves, **Cancel** discards.
+- **EFSS Node Appearance** provides opt-in native colors and Classic icon badges for ordinary nodes.
 - **EFSS Themes** are six independently importable ComfyUI color-palette JSON files. They do **not** automatically replace the user's existing theme or inject site-wide styling.
 
 ## Install
@@ -66,7 +67,8 @@ ComfyUI nodes**. Right-click a node → **EFSS · Node appearance…**.
   **Rose**, **Forest**, **Orchid**, **Blossom** or **Fern**. **Default** removes header/body color overrides.
   The colors use native LiteGraph `node.color` and `node.bgcolor` fields, so
   they persist in workflow JSON and still render without EFSS.NodePack installed.
-  Your pre-existing custom colors remain untouched until you choose a swatch.
+  **Keep custom** preserves existing custom colors and **Default** explicitly
+  clears overrides.
 - **Node icon:** choose Note, Favorite, Model, Image, Output, Warning, Process,
   Flower and Sparkle, or select None. Icons use an allowlisted Unicode glyph, with only the
   selected icon ID stored as `node.properties.efssNodeIcon`. The icon is drawn
@@ -81,8 +83,10 @@ ComfyUI nodes**. Right-click a node → **EFSS · Node appearance…**.
   overlay that would duplicate ComfyUI's built-in badge.
 
 Color and icon selections are applied only after **Apply**. **Cancel** leaves
-the node unchanged. Changes to the same node made outside the dialog while
-it is open trigger an overwrite warning. The two appearance features are
+the node unchanged. Concurrent changes to selected fields, or removal from
+the original graph, block applying a stale edit. Native setters are checked
+against the resulting fields; rejected or partial writes are reported without
+forcing a replacement. The two appearance features are
 independent of the Markdown node and all optional themes, including Fairy Garden.
 
 ### Appearance compatibility notes
@@ -90,7 +94,9 @@ independent of the Markdown node and all optional themes, including Fairy Garden
 - The node-local Classic title callback forwards all original arguments and
   preserves the original return value and exceptions. Missing canvas methods
   skip EFSS drawing; decoration-only drawing failures do not interrupt native
-  drawing. These isolated contracts do not establish live frontend compatibility.
+  drawing. Removing an icon restores EFSS's own callback to its previous
+  state when still owned by EFSS; a callback replaced by another extension is
+  not overwritten. These isolated contracts do not establish live frontend compatibility.
 
 - No extra Python package, external font pack, SVG fetch or CDNs.
 - No automatic recoloring, no global prototype modifications, no new widgets
@@ -172,10 +178,10 @@ These checks must be performed in a running ComfyUI instance before declaring a 
 5. **Concurrency:** while the editor is open, modify the native widget; applying from the editor must refuse to overwrite the newer value.
 6. **Theme independence:** import `themes/efss-midnight.json`, change back to the previous palette, and verify the node still works without the theme.
 7. **Security:** preview HTML/script payloads and JavaScript URLs. Confirm they render as inert text, not executable markup.
-9. **Appearance:** select a Teal color preset, apply and reload workflow; confirm the saved `color` and `bgcolor`, then switch to Default and confirm native overrides clear. Cancel must not mutate color/icon.
-10. **Icons:** apply Note, then inspect the rendered title glyph in **Classic** and reload workflow. Confirm `efssNodeIcon` is saved under node `properties`, node title remains unchanged, and None removes it.
-11. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
-8. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
+8. **Appearance:** select a Teal color preset, apply and reload workflow; confirm the saved `color` and `bgcolor`, then switch to Default and confirm native overrides clear. Cancel must not mutate color/icon.
+9. **Icons:** apply Note, then inspect the rendered title glyph in **Classic** and reload workflow. Confirm `efssNodeIcon` is saved under node `properties`, node title remains unchanged, and None removes it.
+10. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
+11. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
 
 **Known limitation:** the editor's context-menu hook has not yet been verified against a real current ComfyUI frontend. A passing GitHub Actions workflow is not proof that the editor menu appears in the application. Do not label this release production-stable until this check passes.
 
@@ -185,10 +191,12 @@ No third-party license is granted by this repository at present. This project do
 
 ### Appearance edge cases
 
-A node may reject an icon metadata update through its native property callback.
-EFSS reports the rejection rather than forcing the property. If a color was
-also applied, that independent color change may remain; reopen the dialog to
-inspect the current state. Unassigned or malformed node IDs are displayed as
+A node may reject, throw during, or only partially apply a native color or
+icon update. EFSS reports rejection rather than bypassing the native setter.
+Successful independent changes and partial native writes may remain; reopen
+the dialog to inspect the current state. This is not an atomic rollback.
+Verify these cases in the live frontend, including graph undo/redo and node
+removal while the dialog is open. Unassigned or malformed node IDs are displayed as
 Unassigned, not as execution indices. The native ID badge remains independent.
 
 ### Classic icon dimension guard
