@@ -8,6 +8,7 @@ import {
   getColorPreset, applyColorPreset, applyNodeIcon, syncNodeIconRenderer,
   appearanceConflict,
 } from "./decorations.mjs";
+import { SKIN_PRESETS, getNodeSkin, applyNodeSkin } from "./skins.mjs";
 
 const openDialogs = new WeakMap();
 const CSS_ID = "efss-appearance-styles";
@@ -47,14 +48,17 @@ function openAppearanceDialog(node) {
     color: node.color,
     bgcolor: node.bgcolor,
     icon: node.properties?.efssNodeIcon,
+    skin: node.properties?.efssNodeSkin,
   };
   const originalPreset = getColorPreset(node);
   const hasCustomColor = !originalPreset && (node.color != null || node.bgcolor != null);
   // Undefined means keep existing custom colors, not reset to Default.
   let draftColor = hasCustomColor ? undefined : (originalPreset?.id ?? null);
   let draftIcon = getIcon(node)?.id ?? null;
+  let draftSkin = getNodeSkin(node)?.id ?? null;
   let colorTouched = false;
   let iconTouched = false;
+  let skinTouched = false;
 
   const dialog = element("dialog", "efss-appearance-dialog");
   dialog.setAttribute("aria-label", "EFSS node appearance");
@@ -137,6 +141,33 @@ function openAppearanceDialog(node) {
   iconSection.append(icons);
   updateSelection(iconButtons, draftIcon);
 
+  const skinSection = element("fieldset", "efss-appearance-fieldset");
+  skinSection.append(element("legend", "", "Frutiger / Node skin"));
+  skinSection.append(element("p", "efss-appearance-hint",
+    "Optional static glass and botanical accents on Classic node headers. Saved independently of colors and icons."));
+  const skins = element("div", "efss-appearance-skins");
+  const skinButtons = [];
+  for (const item of [{ id: null, name: "None", detail: "Native ComfyUI appearance",
+    base: "#1b2636", accent: "#a6b7c7", shine: "transparent" }, ...SKIN_PRESETS]) {
+    const b = button("", "efss-appearance-skin", () => {
+      draftSkin = item.id;
+      skinTouched = true;
+      updateSelection(skinButtons, draftSkin);
+    });
+    b.style.setProperty("--efss-skin-bg", item.base);
+    b.style.setProperty("--efss-skin-accent", item.accent);
+    b.style.setProperty("--efss-skin-shine", item.shine);
+    b.append(
+      element("span", "efss-appearance-skin-name", item.name),
+      element("span", "efss-appearance-skin-detail", item.detail)
+    );
+    b.title = item.detail;
+    skinButtons.push([b, item.id]);
+    skins.append(b);
+  }
+  skinSection.append(skins);
+  updateSelection(skinButtons, draftSkin);
+
   const idSection = element("section", "efss-appearance-id-info");
   idSection.append(
     element("strong", "", "Node ID " + nodeIdLabel(node)),
@@ -161,7 +192,7 @@ function openAppearanceDialog(node) {
     // Only guard fields that this dialog intends to write. An unrelated
     // appearance update must not block a legitimate independent edit.
     if (appearanceConflict(node, initial, {
-      color: colorTouched, icon: iconTouched,
+      color: colorTouched, icon: iconTouched, skin: skinTouched,
     })) {
       status.textContent = "Selected appearance changed elsewhere. Close and reopen.";
       return;
@@ -174,7 +205,9 @@ function openAppearanceDialog(node) {
     );
     const changeIcon = iconTouched &&
       (node.properties?.efssNodeIcon ?? "") !== (draftIcon ?? "");
-    if (!changeColor && !changeIcon) {
+    const changeSkin = skinTouched &&
+      (node.properties?.efssNodeSkin ?? "") !== (draftSkin ?? "");
+    if (!changeColor && !changeIcon && !changeSkin) {
       dialog.close();
       return;
     }
@@ -186,9 +219,11 @@ function openAppearanceDialog(node) {
         rejection = "Node rejected the color change.";
       } else if (changeIcon && !applyNodeIcon(node, draftIcon)) {
         rejection = "Node rejected the icon change.";
+      } else if (changeSkin && !applyNodeSkin(node, draftSkin)) {
+        rejection = "Node rejected the skin change.";
       }
       // A native setter may have changed metadata before rejecting it.
-      if (changeIcon) syncNodeIconRenderer(node);
+      if (changeIcon || changeSkin) syncNodeIconRenderer(node);
     } finally {
       graph?.afterChange?.();
       node.setDirtyCanvas?.(true, true);
@@ -204,7 +239,7 @@ function openAppearanceDialog(node) {
   footer.append(status, controls);
 
   const main = element("div", "efss-appearance-main");
-  main.append(nodeInfo, colorSection, iconSection, idSection, footer);
+  main.append(nodeInfo, colorSection, skinSection, iconSection, idSection, footer);
   dialog.append(heading, main);
   document.body.append(dialog);
   openDialogs.set(node, dialog);
@@ -231,7 +266,7 @@ app.registerExtension({
     loadStyles();
   },
   nodeCreated(node) {
-    // Only icon-bearing nodes are wrapped; ordinary nodes are not modified.
+    // Only explicitly skin- or icon-bearing nodes get a local draw callback.
     syncNodeIconRenderer(node);
   },
   loadedGraphNode(node) {
