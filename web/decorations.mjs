@@ -59,6 +59,12 @@ export function applyColorPreset(node, presetId) {
     if (typeof node.setColorOption === "function") {
       node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null);
     } else {
+      // Avoid a predictable partial write when either own field is read-only.
+      for (const key of ["color", "bgcolor"]) {
+        const descriptor = Object.getOwnPropertyDescriptor(node, key);
+        if (descriptor && ("value" in descriptor ? !descriptor.writable : !descriptor.set)) return false;
+        if (!descriptor && !Object.isExtensible(node) && !(key in node)) return false;
+      }
       node.color = preset?.color;
       node.bgcolor = preset?.bgcolor;
     }
