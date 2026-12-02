@@ -32,6 +32,7 @@ jobs:
           node --check web/editor_text.mjs
           node --check web/decorations_extension.js
           node --check web/decorations.mjs
+          node --check web/skins.mjs
       - name: Markdown preview tests
         run: node --test tests/*.test.mjs
       - name: Theme JSON validation
