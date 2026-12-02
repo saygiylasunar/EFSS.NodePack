@@ -85,7 +85,9 @@ export function applyNodeIcon(node, iconId) {
     if (typeof node.setProperty === "function") {
       node.setProperty("efssNodeIcon", value);
     } else {
-      if (!node.properties || typeof node.properties !== "object") node.properties = {};
+      // Initialize missing metadata only; never replace an existing non-object value.
+      if (node.properties == null) node.properties = {};
+      if (typeof node.properties !== "object" || Array.isArray(node.properties)) return false;
       node.properties.efssNodeIcon = value;
     }
     return node.properties?.efssNodeIcon === value;
