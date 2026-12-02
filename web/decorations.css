@@ -289,3 +289,41 @@
 @media (max-width: 480px) {
   .efss-appearance-attribute-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Local, network-free vector-style illustrations in selection card backgrounds.
+   Canvas nodes render equivalent static corner motifs from attributes.mjs. */
+.efss-appearance-attribute[data-efss-motif="aqua-bubbles"] {
+  background:
+    radial-gradient(circle at 84% 28%, transparent 0 7px, #a9f5ff60 8px 9px, transparent 10px),
+    radial-gradient(circle at 69% 75%, transparent 0 4px, #a9f5ff49 5px 6px, transparent 7px),
+    linear-gradient(120deg, #19384b, #1b4056);
+}
+.efss-appearance-attribute[data-efss-motif="fairy-petals"] {
+  background:
+    radial-gradient(ellipse 12px 5px at 81% 31%, #f7b1df55 40%, transparent 80%),
+    radial-gradient(ellipse 6px 15px at 67% 71%, #d9a4f766 40%, transparent 75%),
+    linear-gradient(120deg, #34223f, #293c32);
+}
+.efss-appearance-attribute[data-efss-motif="forest-leaves"] {
+  background:
+    radial-gradient(ellipse 16px 6px at 80% 35%, #b6eec74d 40%, transparent 77%),
+    radial-gradient(ellipse 9px 17px at 70% 76%, #a8e9bb47 40%, transparent 78%),
+    linear-gradient(115deg, #152e25, #2b3c2b);
+}
+.efss-appearance-attribute[data-efss-motif="night-stars"] {
+  background:
+    radial-gradient(circle at 79% 28%, #c6d8ff 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 75%, #d9c4ff 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 53%, #c6d8ff 0 1px, transparent 2px),
+    linear-gradient(115deg, #18213e, #30345b);
+}
+.efss-appearance-attribute[data-efss-accent="glass-edge"] {
+  box-shadow: inset 0 -2px 0 #b4f5fd88, inset 0 1px 0 #b4f5fd44;
+}
+.efss-appearance-attribute[data-efss-accent="fairy-dust"] {
+  box-shadow: inset 0 -2px 0 #ffcedd99, 0 0 9px #e9aacc26;
+}
+.efss-appearance-attribute[data-efss-accent="jade-corners"] {
+  box-shadow: inset 0 -2px 0 #c2f6cd88, inset 2px 0 0 #c2f6cd33;
+}
