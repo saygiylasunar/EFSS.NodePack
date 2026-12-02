@@ -92,6 +92,48 @@ is retained but visual decorations may be invisible there. The complete
 editor/context-menu interaction still requires manual tests in a running
 ComfyUI installation before release-stable claims.
 
+## Background illustrations, foreground accents and panel typography
+
+Right-click an ordinary Classic node and open **EFSS · Node appearance…**.
+Three independent controls complement the existing Node Skins selection:
+
+| Attribute | Options | Persisted where? |
+| --- | --- | --- |
+| **Background motif** | None, Aqua Bubbles, Fairy Petals, Forest Leaves, Night Stars | `node.properties.efssNodeBackground` |
+| **Foreground accent** | None, Glass Edge, Fairy Dust, Jade Corners | `node.properties.efssNodeForeground` |
+| **Panel typography** | System, Aero, Mono | Browser-local preference (`efss.panelFont`) |
+
+**Background art** uses small static Canvas vector illustrations in the
+bottom-right corner of the node body, behind widgets and inside a clipped
+region where supported. These are ornamental patterns, **not** user-uploaded
+photos, full-size wallpapers, animation, or remote assets. Each motif has a
+matching CSS-only preview in the EFSS dialog. Shapes use a fixed number
+of simple drawing commands, with no timers, image decoding or network access.
+
+**Foreground accents** draw thin, semi-transparent glints at the outer node
+edges. EFSS does not modify socket handling, node widget contents, link
+rendering, node geometry, titles, the native `#ID` badge or execution order.
+
+**Typography** changes **only the EFSS Node Appearance dialog** using local
+font stacks: Segoe/system, Trebuchet/Segoe (Aero) or Consolas/monospace.
+No global ComfyUI CSS or native node-title font is overridden. The preference
+is optional and stored locally in the browser (if storage is available),
+not in workflow JSON. This deliberately avoids changing core layout and
+third-party widget measurements.
+
+Selections are transactional with **Apply** and **Cancel**, except the panel
+font, which previews immediately and is an independent user preference.
+A missing or rejected native property setter fails closed. Unrecognized
+legacy appearance IDs are ignored while preserving their original metadata.
+When all EFSS drawings on a node are removed, only EFSS-owned local
+render callbacks are detached; callbacks replaced by another extension
+remain under that extension's control.
+
+**Known limitation:** body/foreground callbacks are based on Classic
+LiteGraph hooks; their visibility and ordering are not yet validated on
+a live local Classic instance, and **Nodes 2.0 / Vue support is unverified**.
+A CI pass is not equivalent to a frontend smoke test.
+
 ## Node appearance: color presets, icons and #IDs
 
 EFSS.NodePack now includes an **optional node appearance dialog for all ordinary
@@ -163,6 +205,7 @@ web/decorations_extension.js   Optional per-node appearance dialog and Classic i
 web/decorations.mjs             Pure color/icon model and rendering helpers
 web/decorations.css             Scoped appearance dialog CSS
 web/skins.mjs                    Allowlisted Frutiger skin model and safe Classic title painter
+web/attributes.mjs               Static vector backgrounds, restrained edge accents and panel font options
 web/efss.css                   Scoped dialog CSS (no global theme overrides)
 themes/efss-*.json            Six optional native ComfyUI palettes
 tests/                         Python & Node built-in test suites
@@ -216,8 +259,10 @@ These checks must be performed in a running ComfyUI instance before declaring a 
 8. **Appearance:** select a Teal color preset, apply and reload workflow; confirm the saved `color` and `bgcolor`, then switch to Default and confirm native overrides clear. Cancel must not mutate color/icon.
 9. **Icons:** apply Note, then inspect the rendered title glyph in **Classic** and reload workflow. Confirm `efssNodeIcon` is saved under node `properties`, node title remains unchanged, and None removes it.
 10. **Frutiger skins:** apply Aero Glass and Fairy Bloom, save/reload the workflow, verify `efssNodeSkin` persists and native title/controls remain readable. Combine skin + icon, then remove each independently; confirm callbacks are restored. Check Classic and explicitly record Nodes 2.0 behavior.
-11. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
-12. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
+11. **Appearance attributes:** enable Aqua Bubbles and Glass Edge, save/reload, then switch to Fairy Petals + Fairy Dust. Confirm their properties survive, the original node title and widgets remain unchanged, and removing one does not remove the other. Check small/collapsed nodes and performance with a large graph.
+12. **Panel typography:** select Aero and Mono, reopen the dialog to confirm the local preference survives when browser storage permits; no native node title font should change.
+13. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
+14. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
 
 **Known limitation:** the editor's context-menu hook has not yet been verified against a real current ComfyUI frontend. A passing GitHub Actions workflow is not proof that the editor menu appears in the application. Do not label this release production-stable until this check passes.
 
