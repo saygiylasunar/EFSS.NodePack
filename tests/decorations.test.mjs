@@ -339,3 +339,14 @@ test("removing an icon restores inherited callbacks and respects foreign replace
   assert.equal(syncNodeIconRenderer(node), false);
   assert.equal(node.onDrawTitle, foreign);
 });
+
+ test("fallback color writes preflight read-only fields before changing either color", () => {
+  const node = fixture();
+  Object.defineProperty(node, "bgcolor", { writable: false });
+  assert.equal(applyColorPreset(node, "teal"), false);
+  assert.equal(node.color, "#994455");
+  assert.equal(node.bgcolor, "#221122");
+  const sealed = Object.preventExtensions({ color: "#994455" });
+  assert.equal(applyColorPreset(sealed, "teal"), false);
+  assert.equal(sealed.color, "#994455");
+});
