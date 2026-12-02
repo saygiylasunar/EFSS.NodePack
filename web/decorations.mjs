@@ -4,6 +4,8 @@
  * No top-level ComfyUI dependencies: this module is contract-testable.
  */
 
+import { getNodeSkin, drawNodeSkin } from "./skins.mjs";
+
 export const COLOR_PRESETS = Object.freeze([
   Object.freeze({ id: "noir", name: "Noir", color: "#394756", bgcolor: "#121b27" }),
   Object.freeze({ id: "teal", name: "Teal", color: "#376a6b", bgcolor: "#152d34" }),
@@ -138,18 +140,24 @@ export function drawNodeIcon(node, ctx) {
  * Optimistic conflict guard for appearance edits. Only selected fields count:
  * concurrent icon changes do not invalidate a color-only edit and vice versa.
  */
-export function appearanceConflict(node, initial, { color = false, icon = false } = {}) {
+export function appearanceConflict(node, initial, { color = false, icon = false, skin = false } = {}) {
   if (!node || !initial) return true;
   return Boolean(
     (color && (node.color !== initial.color || node.bgcolor !== initial.bgcolor)) ||
-    (icon && node.properties?.efssNodeIcon !== initial.icon)
+    (icon && node.properties?.efssNodeIcon !== initial.icon) ||
+    (skin && node.properties?.efssNodeSkin !== initial.skin)
   );
 }
 
-/** Compose a node-local title callback without changing native callback semantics. */
+/** Compose a node-local title callback for skins and icons without changing native semantics. */
 export function composeTitleRenderer(original) {
   return function (...args) {
     const result = typeof original === "function" ? original.apply(this, args) : undefined;
+    try {
+      drawNodeSkin(this, args[0]);
+    } catch {
+      // Optional skin drawing must never interrupt ComfyUI drawing.
+    }
     try {
       drawNodeIcon(this, args[0]);
     } catch {
@@ -162,7 +170,7 @@ export function composeTitleRenderer(original) {
 const titleRenderers = new WeakMap();
 
 /**
- * Install or remove only our own node-local callback. If another extension
+ * Install or remove only our own node-local callback for optional skins/icons. If another extension
  * replaces it, leave that callback alone: it may already delegate to ours.
  */
 export function syncNodeIconRenderer(node) {
@@ -171,7 +179,7 @@ export function syncNodeIconRenderer(node) {
     const previous = titleRenderers.get(node);
     if (previous) {
       if (node.onDrawTitle !== previous.wrapper) return false;
-      if (getIcon(node)) return true;
+      if (getIcon(node) || getNodeSkin(node)) return true;
       if (previous.descriptor) {
         Object.defineProperty(node, "onDrawTitle", previous.descriptor);
       } else {
@@ -180,7 +188,7 @@ export function syncNodeIconRenderer(node) {
       titleRenderers.delete(node);
       return true;
     }
-    if (!getIcon(node)) return false;
+    if (!getIcon(node) && !getNodeSkin(node)) return false;
     const descriptor = Object.getOwnPropertyDescriptor(node, "onDrawTitle");
     // Accessor-backed callbacks are owned by the host; do not replace them.
     if (descriptor && !("value" in descriptor)) return false;
