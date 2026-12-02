@@ -350,3 +350,16 @@ test("removing an icon restores inherited callbacks and respects foreign replace
   assert.equal(applyColorPreset(sealed, "teal"), false);
   assert.equal(sealed.color, "#994455");
 });
+
+test("fallback icon edits preserve malformed metadata and initialize only missing metadata", () => {
+  for (const properties of [false, 0, "", "legacy", [], 42]) {
+    const node = { properties };
+    assert.equal(applyNodeIcon(node, "flower"), false);
+    assert.equal(node.properties, properties);
+  }
+  for (const properties of [undefined, null]) {
+    const node = { properties };
+    assert.equal(applyNodeIcon(node, "flower"), true);
+    assert.deepEqual(node.properties, { efssNodeIcon: "flower" });
+  }
+});
