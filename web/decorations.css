@@ -228,3 +228,64 @@
 @media (max-width: 480px) {
   .efss-appearance-skins { grid-template-columns: 1fr; }
 }
+
+
+/* Background/foreground attribute chooser: scoped to EFSS modal only. */
+.efss-appearance-attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.efss-appearance-attribute {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 12px 10px 22px;
+  border-radius: 9px;
+  border: 1px solid var(--efss-appearance-border);
+  background: linear-gradient(125deg, #172d39, #17202d);
+  color: var(--efss-appearance-text);
+  cursor: pointer;
+  text-align: left;
+  gap: 3px;
+}
+.efss-appearance-attribute::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--efss-attribute-color, #8fbaba);
+  box-shadow: 0 0 7px var(--efss-attribute-color, #8fbaba);
+}
+.efss-appearance-attribute strong { font-size: 12px; font-weight: 680; }
+.efss-appearance-attribute small {
+  color: #c9d6dd;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.efss-appearance-attribute:hover { border-color: var(--efss-appearance-accent); }
+
+/* The font choice is a personal dialog preference, never a graph rewrite. */
+.efss-appearance-dialog[data-efss-font="aero"] {
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+.efss-appearance-dialog[data-efss-font="mono"] {
+  font-family: Consolas, "Liberation Mono", ui-monospace, monospace;
+}
+.efss-appearance-dialog[data-efss-font="mono"] h2 {
+  font-size: 21px;
+  letter-spacing: -.04em;
+}
+.efss-appearance-dialog[data-efss-font="aero"] h2 {
+  letter-spacing: .015em;
+}
+@media (max-width: 480px) {
+  .efss-appearance-attribute-grid { grid-template-columns: 1fr; }
+}
