@@ -196,6 +196,7 @@ function openAppearanceDialog(node) {
       updateSelection(backgroundButtons, draftBackground);
     });
     b.style.setProperty("--efss-attribute-color", item.color);
+    b.dataset.efssMotif = item.id ?? "none";
     b.append(element("strong", "", item.name), element("small", "", item.label));
     backgroundButtons.push([b, item.id]);
     backgrounds.append(b);
@@ -216,6 +217,7 @@ function openAppearanceDialog(node) {
       updateSelection(foregroundButtons, draftForeground);
     });
     b.style.setProperty("--efss-attribute-color", item.color);
+    b.dataset.efssAccent = item.id ?? "none";
     b.append(element("strong", "", item.name), element("small", "", item.label));
     foregroundButtons.push([b, item.id]);
     foregrounds.append(b);
