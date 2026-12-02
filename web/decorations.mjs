@@ -5,6 +5,7 @@
  */
 
 import { getNodeSkin, drawNodeSkin } from "./skins.mjs";
+import { getBackgroundMotif, getForegroundAccent, drawNodeBackground, drawNodeForeground } from "./attributes.mjs";
 
 export const COLOR_PRESETS = Object.freeze([
   Object.freeze({ id: "noir", name: "Noir", color: "#394756", bgcolor: "#121b27" }),
@@ -140,12 +141,14 @@ export function drawNodeIcon(node, ctx) {
  * Optimistic conflict guard for appearance edits. Only selected fields count:
  * concurrent icon changes do not invalidate a color-only edit and vice versa.
  */
-export function appearanceConflict(node, initial, { color = false, icon = false, skin = false } = {}) {
+export function appearanceConflict(node, initial, { color = false, icon = false, skin = false, background = false, foreground = false } = {}) {
   if (!node || !initial) return true;
   return Boolean(
     (color && (node.color !== initial.color || node.bgcolor !== initial.bgcolor)) ||
     (icon && node.properties?.efssNodeIcon !== initial.icon) ||
-    (skin && node.properties?.efssNodeSkin !== initial.skin)
+    (skin && node.properties?.efssNodeSkin !== initial.skin) ||
+    (background && node.properties?.efssNodeBackground !== initial.background) ||
+    (foreground && node.properties?.efssNodeForeground !== initial.foreground)
   );
 }
 
@@ -206,4 +209,69 @@ export function syncNodeIconRenderer(node) {
     // Optional visual behavior must not break node creation or restoration.
     return false;
   }
+}
+
+
+const bodyRenderers = new WeakMap();
+const foregroundRenderers = new WeakMap();
+
+/** Optional motif is drawn before a host's custom background content. */
+export function composeBackgroundRenderer(original) {
+  return function (...args) {
+    try { drawNodeBackground(this, args[0]); } catch { /* optional visual only */ }
+    return typeof original === "function" ? original.apply(this, args) : undefined;
+  };
+}
+
+/** Optional rim sits over node content, but never draws over controls. */
+export function composeForegroundRenderer(original) {
+  return function (...args) {
+    const result = typeof original === "function" ? original.apply(this, args) : undefined;
+    try { drawNodeForeground(this, args[0]); } catch { /* optional visual only */ }
+    return result;
+  };
+}
+
+function syncLocalRenderer(node, field, registry, enabled, compose) {
+  try {
+    const existing = registry.get(node);
+    if (existing) {
+      // Do not restore a callback another plugin has since replaced.
+      if (node[field] !== existing.wrapper) return false;
+      if (enabled) return true;
+      if (existing.descriptor) Object.defineProperty(node, field, existing.descriptor);
+      else delete node[field];
+      registry.delete(node);
+      return true;
+    }
+    if (!enabled) return false;
+    const descriptor = Object.getOwnPropertyDescriptor(node, field);
+    if (descriptor && !("value" in descriptor)) return false;
+    const wrapper = compose(node[field]);
+    if (descriptor) Object.defineProperty(node, field, { ...descriptor, value: wrapper });
+    else Object.defineProperty(node, field, {
+      value: wrapper, writable: true, configurable: true, enumerable: false,
+    });
+    registry.set(node, { descriptor, wrapper });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Separate node-local drawing hooks for optional vector backgrounds/accents.
+ * Never modifies prototypes, graph-wide canvas hooks, or node widgets.
+ */
+export function syncNodeAttributeRenderers(node) {
+  if (!node) return false;
+  const background = syncLocalRenderer(
+    node, "onDrawBackground", bodyRenderers, Boolean(getBackgroundMotif(node)),
+    composeBackgroundRenderer,
+  );
+  const foreground = syncLocalRenderer(
+    node, "onDrawForeground", foregroundRenderers, Boolean(getForegroundAccent(node)),
+    composeForegroundRenderer,
+  );
+  return background || foreground;
 }
