@@ -6,9 +6,13 @@ import { app } from "../../scripts/app.js";
 import {
   COLOR_PRESETS, ICON_PRESETS, nodeIdLabel, getIcon,
   getColorPreset, applyColorPreset, applyNodeIcon, syncNodeIconRenderer,
+  syncNodeAttributeRenderers,
   appearanceConflict,
 } from "./decorations.mjs";
 import { SKIN_PRESETS, getNodeSkin, applyNodeSkin } from "./skins.mjs";
+import { BACKGROUND_MOTIFS, FOREGROUND_ACCENTS, PANEL_FONTS,
+  getBackgroundMotif, getForegroundAccent, applyBackgroundMotif,
+  applyForegroundAccent, safePanelFont } from "./attributes.mjs";
 
 const openDialogs = new WeakMap();
 const CSS_ID = "efss-appearance-styles";
@@ -49,6 +53,8 @@ function openAppearanceDialog(node) {
     bgcolor: node.bgcolor,
     icon: node.properties?.efssNodeIcon,
     skin: node.properties?.efssNodeSkin,
+    background: node.properties?.efssNodeBackground,
+    foreground: node.properties?.efssNodeForeground,
   };
   const originalPreset = getColorPreset(node);
   const hasCustomColor = !originalPreset && (node.color != null || node.bgcolor != null);
@@ -59,9 +65,18 @@ function openAppearanceDialog(node) {
   let colorTouched = false;
   let iconTouched = false;
   let skinTouched = false;
+  let draftBackground = getBackgroundMotif(node)?.id ?? null;
+  let draftForeground = getForegroundAccent(node)?.id ?? null;
+  let backgroundTouched = false;
+  let foregroundTouched = false;
 
   const dialog = element("dialog", "efss-appearance-dialog");
   dialog.setAttribute("aria-label", "EFSS node appearance");
+  try {
+    dialog.dataset.efssFont = safePanelFont(window.localStorage.getItem("efss.panelFont"));
+  } catch {
+    dialog.dataset.efssFont = "system";
+  }
   const heading = element("header", "efss-appearance-header");
   heading.append(
     element("span", "efss-appearance-kicker", "EFSS / NODE APPEARANCE"),
@@ -168,6 +183,67 @@ function openAppearanceDialog(node) {
   skinSection.append(skins);
   updateSelection(skinButtons, draftSkin);
 
+  const backgroundSection = element("fieldset", "efss-appearance-fieldset");
+  backgroundSection.append(element("legend", "", "Background motifs"));
+  backgroundSection.append(element("p", "efss-appearance-hint",
+    "Small vector illustrations behind Classic node widgets. None leaves the body untouched."));
+  const backgrounds = element("div", "efss-appearance-attribute-grid");
+  const backgroundButtons = [];
+  for (const item of [{ id: null, name: "None", label: "No illustration", color: "#526478" }, ...BACKGROUND_MOTIFS]) {
+    const b = button("", "efss-appearance-attribute", () => {
+      draftBackground = item.id;
+      backgroundTouched = true;
+      updateSelection(backgroundButtons, draftBackground);
+    });
+    b.style.setProperty("--efss-attribute-color", item.color);
+    b.append(element("strong", "", item.name), element("small", "", item.label));
+    backgroundButtons.push([b, item.id]);
+    backgrounds.append(b);
+  }
+  updateSelection(backgroundButtons, draftBackground);
+  backgroundSection.append(backgrounds);
+
+  const foregroundSection = element("fieldset", "efss-appearance-fieldset");
+  foregroundSection.append(element("legend", "", "Foreground accents"));
+  foregroundSection.append(element("p", "efss-appearance-hint",
+    "Static edge glints that do not cover node controls or #ID badges."));
+  const foregrounds = element("div", "efss-appearance-attribute-grid");
+  const foregroundButtons = [];
+  for (const item of [{ id: null, name: "None", label: "Native edge", color: "#526478" }, ...FOREGROUND_ACCENTS]) {
+    const b = button("", "efss-appearance-attribute", () => {
+      draftForeground = item.id;
+      foregroundTouched = true;
+      updateSelection(foregroundButtons, draftForeground);
+    });
+    b.style.setProperty("--efss-attribute-color", item.color);
+    b.append(element("strong", "", item.name), element("small", "", item.label));
+    foregroundButtons.push([b, item.id]);
+    foregrounds.append(b);
+  }
+  updateSelection(foregroundButtons, draftForeground);
+  foregroundSection.append(foregrounds);
+
+  const fontSection = element("fieldset", "efss-appearance-fieldset");
+  fontSection.append(element("legend", "", "Panel typography"));
+  fontSection.append(element("p", "efss-appearance-hint",
+    "Changes this EFSS settings panel only. Native ComfyUI node title fonts are not overridden."));
+  const fonts = element("div", "efss-appearance-attribute-grid");
+  const fontButtons = [];
+  for (const item of PANEL_FONTS) {
+    const b = button("", "efss-appearance-attribute", () => {
+      dialog.dataset.efssFont = item.id;
+      updateSelection(fontButtons, item.id);
+      try { window.localStorage.setItem("efss.panelFont", item.id); } catch {
+        // Storage might be unavailable; current dialog still previews the font.
+      }
+    });
+    b.append(element("strong", "", item.name), element("small", "", item.label));
+    fonts.append(b);
+    fontButtons.push([b, item.id]);
+  }
+  updateSelection(fontButtons, dialog.dataset.efssFont);
+  fontSection.append(fonts);
+
   const idSection = element("section", "efss-appearance-id-info");
   idSection.append(
     element("strong", "", "Node ID " + nodeIdLabel(node)),
@@ -193,6 +269,7 @@ function openAppearanceDialog(node) {
     // appearance update must not block a legitimate independent edit.
     if (appearanceConflict(node, initial, {
       color: colorTouched, icon: iconTouched, skin: skinTouched,
+      background: backgroundTouched, foreground: foregroundTouched,
     })) {
       status.textContent = "Selected appearance changed elsewhere. Close and reopen.";
       return;
@@ -207,7 +284,11 @@ function openAppearanceDialog(node) {
       (node.properties?.efssNodeIcon ?? "") !== (draftIcon ?? "");
     const changeSkin = skinTouched &&
       (node.properties?.efssNodeSkin ?? "") !== (draftSkin ?? "");
-    if (!changeColor && !changeIcon && !changeSkin) {
+    const changeBackground = backgroundTouched &&
+      (node.properties?.efssNodeBackground ?? "") !== (draftBackground ?? "");
+    const changeForeground = foregroundTouched &&
+      (node.properties?.efssNodeForeground ?? "") !== (draftForeground ?? "");
+    if (!changeColor && !changeIcon && !changeSkin && !changeBackground && !changeForeground) {
       dialog.close();
       return;
     }
@@ -221,9 +302,14 @@ function openAppearanceDialog(node) {
         rejection = "Node rejected the icon change.";
       } else if (changeSkin && !applyNodeSkin(node, draftSkin)) {
         rejection = "Node rejected the skin change.";
+      } else if (changeBackground && !applyBackgroundMotif(node, draftBackground)) {
+        rejection = "Node rejected the background motif.";
+      } else if (changeForeground && !applyForegroundAccent(node, draftForeground)) {
+        rejection = "Node rejected the foreground accent.";
       }
-      // A native setter may have changed metadata before rejecting it.
+      // Native setters may have partially updated metadata before rejecting it.
       if (changeIcon || changeSkin) syncNodeIconRenderer(node);
+      if (changeBackground || changeForeground) syncNodeAttributeRenderers(node);
     } finally {
       graph?.afterChange?.();
       node.setDirtyCanvas?.(true, true);
@@ -239,7 +325,8 @@ function openAppearanceDialog(node) {
   footer.append(status, controls);
 
   const main = element("div", "efss-appearance-main");
-  main.append(nodeInfo, colorSection, skinSection, iconSection, idSection, footer);
+  main.append(nodeInfo, colorSection, skinSection, backgroundSection,
+    foregroundSection, iconSection, fontSection, idSection, footer);
   dialog.append(heading, main);
   document.body.append(dialog);
   openDialogs.set(node, dialog);
@@ -268,10 +355,12 @@ app.registerExtension({
   nodeCreated(node) {
     // Only explicitly skin- or icon-bearing nodes get a local draw callback.
     syncNodeIconRenderer(node);
+    syncNodeAttributeRenderers(node);
   },
   loadedGraphNode(node) {
     // Workflow restoration happens after the constructor; read properties now.
     syncNodeIconRenderer(node);
+    syncNodeAttributeRenderers(node);
   },
   getNodeMenuItems(node) {
     if (!node || node.id === undefined) return [];
