@@ -363,3 +363,13 @@ test("fallback icon edits preserve malformed metadata and initialize only missin
     assert.deepEqual(node.properties, { efssNodeIcon: "flower" });
   }
 });
+
+test("missing metadata is initialized with the icon even when the host freezes the assigned object", () => {
+  let stored;
+  const node = {
+    get properties() { return stored; },
+    set properties(value) { stored = Object.freeze(value); },
+  };
+  assert.equal(applyNodeIcon(node, "flower"), true);
+  assert.deepEqual(stored, { efssNodeIcon: "flower" });
+});
