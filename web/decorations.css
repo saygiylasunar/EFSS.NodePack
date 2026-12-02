@@ -171,3 +171,60 @@
   outline: 3px double var(--efss-appearance-accent);
   outline-offset: 3px;
 }
+
+
+/* Opt-in Frutiger skin chooser; dialog-only styling, never global node CSS. */
+.efss-appearance-skins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 11px 0 7px;
+}
+.efss-appearance-skin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 5px;
+  min-height: 76px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 13px;
+  border: 1px solid var(--efss-appearance-border);
+  border-radius: 11px;
+  color: #ffffff;
+  background:
+    linear-gradient(165deg, var(--efss-skin-shine, transparent), transparent 53%),
+    linear-gradient(115deg, var(--efss-skin-bg, #243242), #111826);
+  font-size: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.efss-appearance-skin::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  border-radius: 3px;
+  background: var(--efss-skin-accent, #aac);
+  box-shadow: 0 0 8px var(--efss-skin-accent, #aac);
+  opacity: .92;
+}
+.efss-appearance-skin:hover { border-color: var(--efss-appearance-accent); }
+.efss-appearance-skin-name {
+  font-weight: 730;
+  font-size: 13px;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+.efss-appearance-skin-detail {
+  color: #e1e8ef;
+  font-size: 10px;
+  line-height: 1.4;
+}
+@media (max-width: 480px) {
+  .efss-appearance-skins { grid-template-columns: 1fr; }
+}
