@@ -58,6 +58,40 @@ requires manual acceptance testing. For the original Midnight, simply
 import `themes/efss-midnight.json`.
 
 
+## EFSS Node Skins — Frutiger attributes (experimental)
+
+The **Node Appearance** right-click dialog now contains a separate **Frutiger /
+Node skin** selector. This is independent of the six native ComfyUI theme JSON
+palettes and of the existing per-node native color and icon controls.
+
+| Skin | Visual vocabulary |
+| --- | --- |
+| **Aero Glass** | Cool cyan edge, translucent glass highlight, bubble accents |
+| **Aero Nocturne** | Dark blue glow, narrow luminous rim, star accents |
+| **Liquid Jade** | Green aquatic reflection, dewdrop accents |
+| **Fairy Bloom** | Forest/orchid purple, pale pink rim and petal dots |
+| **None** | Restore native node appearance; no EFSS skin callback |
+
+**Technical contract:** selecting a skin writes a single allowlisted ID in
+`node.properties.efssNodeSkin`, which is serialized in the standard workflow
+JSON. The Classic frontend draws *only lightweight static title accents* using
+a node-local `onDrawTitle` wrapper that preserves any original local callback.
+No global CSS injections on the canvas, no interval/animation loops, no remote
+SVG/images, no LiteGraph prototype patches and no separate `#ID` badge are
+introduced. The skin does **not** rename or recolor the node: colors remain
+a separate deliberate selection. The Markdown content and theme preference
+are never touched.
+
+Skin drawing is intentionally conservative: top sheen, narrow rim and a small
+decorative motif. It is not yet a full 3D/glass body treatment or animated
+background. This keeps text/controls legible and limits rendering overhead.
+
+**Compatibility limitation:** title drawing uses Classic LiteGraph callbacks.
+Nodes 2.0 (Vue) does not have verified skin rendering support, so metadata
+is retained but visual decorations may be invisible there. The complete
+editor/context-menu interaction still requires manual tests in a running
+ComfyUI installation before release-stable claims.
+
 ## Node appearance: color presets, icons and #IDs
 
 EFSS.NodePack now includes an **optional node appearance dialog for all ordinary
@@ -128,6 +162,7 @@ web/markdown.mjs               Pure escape-first Markdown preview renderer
 web/decorations_extension.js   Optional per-node appearance dialog and Classic icon hook
 web/decorations.mjs             Pure color/icon model and rendering helpers
 web/decorations.css             Scoped appearance dialog CSS
+web/skins.mjs                    Allowlisted Frutiger skin model and safe Classic title painter
 web/efss.css                   Scoped dialog CSS (no global theme overrides)
 themes/efss-*.json            Six optional native ComfyUI palettes
 tests/                         Python & Node built-in test suites
@@ -180,8 +215,9 @@ These checks must be performed in a running ComfyUI instance before declaring a 
 7. **Security:** preview HTML/script payloads and JavaScript URLs. Confirm they render as inert text, not executable markup.
 8. **Appearance:** select a Teal color preset, apply and reload workflow; confirm the saved `color` and `bgcolor`, then switch to Default and confirm native overrides clear. Cancel must not mutate color/icon.
 9. **Icons:** apply Note, then inspect the rendered title glyph in **Classic** and reload workflow. Confirm `efssNodeIcon` is saved under node `properties`, node title remains unchanged, and None removes it.
-10. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
-11. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
+10. **Frutiger skins:** apply Aero Glass and Fairy Bloom, save/reload the workflow, verify `efssNodeSkin` persists and native title/controls remain readable. Combine skin + icon, then remove each independently; confirm callbacks are restored. Check Classic and explicitly record Nodes 2.0 behavior.
+11. **Node badges:** enable the built-in Node ID badge and verify `#ID` against the dialog. Verify clones/subgraphs get their own valid local node IDs. In Nodes 2.0, record whether icon rendering is supported instead of claiming compatibility.
+12. **Interoperability:** connect the STRING output to a compatible downstream STRING input and verify it receives the original Markdown.
 
 **Known limitation:** the editor's context-menu hook has not yet been verified against a real current ComfyUI frontend. A passing GitHub Actions workflow is not proof that the editor menu appears in the application. Do not label this release production-stable until this check passes.
 
