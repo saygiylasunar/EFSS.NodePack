@@ -5,14 +5,13 @@
 import { app } from "../../scripts/app.js";
 import {
   COLOR_PRESETS, ICON_PRESETS, nodeIdLabel, getIcon,
-  getColorPreset, applyColorPreset, applyNodeIcon, syncNodeIconRenderer,
+  getColorPreset, applyAppearanceEdits, syncNodeIconRenderer,
   syncNodeAttributeRenderers,
   appearanceConflict,
 } from "./decorations.mjs";
-import { SKIN_PRESETS, getNodeSkin, applyNodeSkin } from "./skins.mjs";
+import { SKIN_PRESETS, getNodeSkin } from "./skins.mjs";
 import { BACKGROUND_MOTIFS, FOREGROUND_ACCENTS, PANEL_FONTS,
-  getBackgroundMotif, getForegroundAccent, applyBackgroundMotif,
-  applyForegroundAccent, safePanelFont } from "./attributes.mjs";
+  getBackgroundMotif, getForegroundAccent, safePanelFont } from "./attributes.mjs";
 
 const openDialogs = new WeakMap();
 const CSS_ID = "efss-appearance-styles";
@@ -295,21 +294,17 @@ function openAppearanceDialog(node) {
       return;
     }
     const graph = node.graph ?? app.graph;
-    let rejection = "";
+    const changes = {};
+    if (changeColor) changes.color = draftColor;
+    if (changeIcon) changes.icon = draftIcon;
+    if (changeSkin) changes.skin = draftSkin;
+    if (changeBackground) changes.background = draftBackground;
+    if (changeForeground) changes.foreground = draftForeground;
+    let rejected = [];
     graph?.beforeChange?.(node);
     try {
-      if (changeColor && !applyColorPreset(node, draftColor)) {
-        rejection = "Node rejected the color change.";
-      } else if (changeIcon && !applyNodeIcon(node, draftIcon)) {
-        rejection = "Node rejected the icon change.";
-      } else if (changeSkin && !applyNodeSkin(node, draftSkin)) {
-        rejection = "Node rejected the skin change.";
-      } else if (changeBackground && !applyBackgroundMotif(node, draftBackground)) {
-        rejection = "Node rejected the background motif.";
-      } else if (changeForeground && !applyForegroundAccent(node, draftForeground)) {
-        rejection = "Node rejected the foreground accent.";
-      }
-      // Native setters may have partially updated metadata before rejecting it.
+      ({ rejected } = applyAppearanceEdits(node, changes));
+      // A native setter can make a partial write even when it rejects a change.
       if (changeIcon || changeSkin) syncNodeIconRenderer(node);
       if (changeBackground || changeForeground) syncNodeAttributeRenderers(node);
     } finally {
@@ -317,8 +312,9 @@ function openAppearanceDialog(node) {
       node.setDirtyCanvas?.(true, true);
       graph?.change?.();
     }
-    if (rejection) {
-      status.textContent = rejection + " Some changes may remain. Close and reopen.";
+    if (rejected.length) {
+      status.textContent = "Rejected changes: " + rejected.join(", ") +
+        ". Other changes were attempted independently. Close and reopen.";
       return;
     }
     dialog.close();
