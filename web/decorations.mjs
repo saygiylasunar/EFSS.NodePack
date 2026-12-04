@@ -62,11 +62,26 @@ export function applyColorPreset(node, presetId) {
     if (typeof node.setColorOption === "function") {
       node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null);
     } else {
-      // Avoid a predictable partial write when either own field is read-only.
+      // Preflight both fields before writing either one. Inherited read-only
+      // descriptors also reject assignment, and inherited writable fields
+      // still require extensibility to create the corresponding own field.
       for (const key of ["color", "bgcolor"]) {
-        const descriptor = Object.getOwnPropertyDescriptor(node, key);
-        if (descriptor && ("value" in descriptor ? !descriptor.writable : !descriptor.set)) return false;
-        if (!descriptor && !Object.isExtensible(node) && !(key in node)) return false;
+        let owner = node;
+        let descriptor;
+        while (owner != null) {
+          descriptor = Object.getOwnPropertyDescriptor(owner, key);
+          if (descriptor) break;
+          owner = Object.getPrototypeOf(owner);
+        }
+        if (descriptor) {
+          if ("value" in descriptor) {
+            if (!descriptor.writable || (owner !== node && !Object.isExtensible(node))) return false;
+          } else if (typeof descriptor.set !== "function") {
+            return false;
+          }
+        } else if (!Object.isExtensible(node)) {
+          return false;
+        }
       }
       node.color = preset?.color;
       node.bgcolor = preset?.bgcolor;
