@@ -42,7 +42,7 @@ test("the new background/foreground wrappers retain callback semantics and draw 
   };
   const ctx = context(events);
   assert.equal(composeBackgroundRenderer(originalBg).call(n, ctx, "canvas"), "background-result");
-  assert.ok(events.indexOf("paint") < events.indexOf("native-background"));
+  assert.ok(events.indexOf("native-background") < events.indexOf("paint"), "motif stays visible after the host background");
   events.length = 0;
   assert.equal(composeForegroundRenderer(originalFg).call(n, ctx, "canvas"), "foreground-result");
   assert.ok(events.indexOf("native-foreground") < events.indexOf("paint"));
@@ -146,4 +146,28 @@ test("accessor-owned host callbacks are left unchanged", () => {
   const descriptor = Object.getOwnPropertyDescriptor(n, "onDrawBackground");
   assert.equal(typeof descriptor.get, "function");
   assert.equal(called, undefined);
+});
+
+
+test("native background errors abort optional drawing without hiding the host failure", () => {
+  const n = node();
+  applyBackgroundMotif(n, "fairy-petals");
+  const events = [];
+  const callback = composeBackgroundRenderer(() => {
+    events.push("native-error");
+    throw new Error("native background failed");
+  });
+  assert.throws(() => callback.call(n, context(events)), /native background failed/);
+  assert.deepEqual(events, ["native-error"], "EFSS must not paint after native failure");
+});
+
+test("a host's opaque background paint no longer hides the motif", () => {
+  const n = node();
+  applyBackgroundMotif(n, "night-stars");
+  const events = [];
+  const native = function (ctx) { ctx.fillRect(0, 0, 180, 140); events.push("native-done"); };
+  composeBackgroundRenderer(native).call(n, context(events));
+  const lastNative = events.indexOf("native-done");
+  const lastMotif = events.lastIndexOf("paint");
+  assert.ok(lastMotif > lastNative, "EFSS motif paints over the host body fill");
 });
