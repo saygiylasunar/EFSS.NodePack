@@ -4,8 +4,8 @@
  * No top-level ComfyUI dependencies: this module is contract-testable.
  */
 
-import { getNodeSkin, drawNodeSkin } from "./skins.mjs";
-import { getBackgroundMotif, getForegroundAccent, drawNodeBackground, drawNodeForeground } from "./attributes.mjs";
+import { getNodeSkin, drawNodeSkin, applyNodeSkin } from "./skins.mjs";
+import { getBackgroundMotif, getForegroundAccent, drawNodeBackground, drawNodeForeground, applyBackgroundMotif, applyForegroundAccent } from "./attributes.mjs";
 
 export const COLOR_PRESETS = Object.freeze([
   Object.freeze({ id: "noir", name: "Noir", color: "#394756", bgcolor: "#121b27" }),
@@ -101,6 +101,30 @@ export function applyNodeIcon(node, iconId) {
     // Do not bypass a native rejection or write to frozen metadata.
     return false;
   }
+}
+
+/**
+ * Apply only explicitly requested appearance fields. Independent choices must
+ * not be skipped just because an earlier setter succeeded or was rejected.
+ * Each native setter remains authoritative; partial writes are reported
+ * instead of bypassed or silently rolled back.
+ */
+export function applyAppearanceEdits(node, updates = {}) {
+  const applied = [];
+  const rejected = [];
+  const operations = [
+    ["color", applyColorPreset],
+    ["icon", applyNodeIcon],
+    ["skin", applyNodeSkin],
+    ["background", applyBackgroundMotif],
+    ["foreground", applyForegroundAccent],
+  ];
+  for (const [name, setter] of operations) {
+    if (!Object.hasOwn(updates, name)) continue;
+    if (setter(node, updates[name])) applied.push(name);
+    else rejected.push(name);
+  }
+  return { applied, rejected };
 }
 
 /** Draw a minimal glyph in Classic LiteGraph's title band. */
