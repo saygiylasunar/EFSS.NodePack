@@ -254,11 +254,14 @@ export function syncNodeIconRenderer(node) {
 const bodyRenderers = new WeakMap();
 const foregroundRenderers = new WeakMap();
 
-/** Optional motif is drawn before a host's custom background content. */
+/** Draw decorative motifs after a host's custom background, before node widgets. */
 export function composeBackgroundRenderer(original) {
   return function (...args) {
+    // Let native and other extension callbacks paint the background first.
+    // Otherwise a filled background can completely hide the chosen motif.
+    const result = typeof original === "function" ? original.apply(this, args) : undefined;
     try { drawNodeBackground(this, args[0]); } catch { /* optional visual only */ }
-    return typeof original === "function" ? original.apply(this, args) : undefined;
+    return result;
   };
 }
 
