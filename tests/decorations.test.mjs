@@ -373,3 +373,53 @@ test("missing metadata is initialized with the icon even when the host freezes t
   assert.equal(applyNodeIcon(node, "flower"), true);
   assert.deepEqual(stored, { efssNodeIcon: "flower" });
 });
+
+
+test("fallback colors reject inherited read-only descriptors before any mutation", () => {
+  const base = {};
+  Object.defineProperty(base, "bgcolor", { value: "#221122", writable: false });
+  const node = Object.assign(Object.create(base), { color: "#994455" });
+  assert.equal(applyColorPreset(node, "teal"), false);
+  assert.equal(node.color, "#994455");
+  assert.equal(node.bgcolor, "#221122");
+  assert.equal(Object.hasOwn(node, "bgcolor"), false);
+});
+
+test("inherited getters without setters prevent partial color updates", () => {
+  const base = {};
+  Object.defineProperty(base, "bgcolor", { get() { return "#221122"; } });
+  const node = Object.assign(Object.create(base), { color: "#994455" });
+  assert.equal(applyColorPreset(node, "orchid"), false);
+  assert.equal(node.color, "#994455");
+  assert.equal(Object.hasOwn(node, "bgcolor"), false);
+});
+
+test("sealed nodes cannot shadow even writable inherited color slots", () => {
+  const base = { bgcolor: "#221122" };
+  const node = Object.preventExtensions(Object.assign(Object.create(base), { color: "#994455" }));
+  assert.equal(applyColorPreset(node, "teal"), false);
+  assert.equal(node.color, "#994455");
+  assert.equal(node.bgcolor, "#221122");
+});
+
+test("extensible nodes can shadow writable inherited native colors", () => {
+  const node = Object.assign(Object.create({ bgcolor: "#221122" }), { color: "#994455" });
+  assert.equal(applyColorPreset(node, "teal"), true);
+  assert.equal(Object.hasOwn(node, "bgcolor"), true);
+  assert.equal(getColorPreset(node)?.id, "teal");
+});
+
+test("inherited setter-backed colors remain compatible with native host objects", () => {
+  const state = { color: "#994455", bgcolor: "#221122" };
+  const base = {};
+  for (const key of ["color", "bgcolor"]) {
+    Object.defineProperty(base, key, {
+      get() { return state[key]; },
+      set(value) { state[key] = value; },
+    });
+  }
+  const node = Object.create(base);
+  assert.equal(applyColorPreset(node, "fern"), true);
+  assert.equal(getColorPreset(node)?.id, "fern");
+  assert.equal(Object.hasOwn(node, "color"), false);
+});
