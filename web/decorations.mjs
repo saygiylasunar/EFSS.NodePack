@@ -312,13 +312,15 @@ function syncLocalRenderer(node, field, registry, enabled, compose) {
  */
 export function syncNodeAttributeRenderers(node) {
   if (!node) return false;
-  const background = syncLocalRenderer(
-    node, "onDrawBackground", bodyRenderers, Boolean(getBackgroundMotif(node)),
-    composeBackgroundRenderer,
-  );
-  const foreground = syncLocalRenderer(
-    node, "onDrawForeground", foregroundRenderers, Boolean(getForegroundAccent(node)),
-    composeForegroundRenderer,
-  );
+  let background = false;
+  let foreground = false;
+  try {
+    background = syncLocalRenderer(node, "onDrawBackground", bodyRenderers,
+      Boolean(getBackgroundMotif(node)), composeBackgroundRenderer);
+  } catch { /* host metadata may be inaccessible */ }
+  try {
+    foreground = syncLocalRenderer(node, "onDrawForeground", foregroundRenderers,
+      Boolean(getForegroundAccent(node)), composeForegroundRenderer);
+  } catch { /* independent foreground metadata may be inaccessible */ }
   return background || foreground;
 }
