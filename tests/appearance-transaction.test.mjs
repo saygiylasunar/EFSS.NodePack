@@ -99,3 +99,21 @@ test("rejected unrecognized IDs are reported without aborting valid selections",
   assert.equal(getIcon(node), null);
   assert.equal(getBackgroundMotif(node)?.id, "aqua-bubbles");
 });
+
+test("throwing draft getters and descriptor traps do not suppress independent edits", () => {
+  for (const draft of [
+    { get icon() { throw Error("getter"); }, color: "fern", skin: "fairy-bloom" },
+    new Proxy({ icon: "star", color: "fern", skin: "fairy-bloom" }, {
+      getOwnPropertyDescriptor(target, key) {
+        if (key === "icon") throw Error("descriptor");
+        return Reflect.getOwnPropertyDescriptor(target, key);
+      },
+    }),
+  ]) {
+    const node = fixture();
+    assert.deepEqual(applyAppearanceEdits(node, draft), {
+      applied: ["color", "skin"], rejected: ["icon"],
+    });
+    assert.equal(getNodeSkin(node)?.id, "fairy-bloom");
+  }
+});
