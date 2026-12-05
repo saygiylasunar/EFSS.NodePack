@@ -136,8 +136,8 @@ export function applyAppearanceEdits(node, updates = {}) {
   ];
   if (updates == null || typeof updates !== "object") return { applied, rejected };
   for (const [name, setter] of operations) {
-    if (!Object.hasOwn(updates, name)) continue;
     try {
+      if (!Object.hasOwn(updates, name)) continue;
       if (setter(node, updates[name])) applied.push(name);
       else rejected.push(name);
     } catch {
