@@ -171,3 +171,23 @@ test("a host's opaque background paint no longer hides the motif", () => {
   const lastMotif = events.lastIndexOf("paint");
   assert.ok(lastMotif > lastNative, "EFSS motif paints over the host body fill");
 });
+
+test("unreadable background metadata does not prevent a valid foreground hook", () => {
+  const n = node();
+  applyForegroundAccent(n, "glass-edge");
+  Object.defineProperty(n.properties, "efssNodeBackground", {
+    get() { throw Error("host getter"); },
+  });
+  assert.equal(syncNodeAttributeRenderers(n), true);
+  assert.equal(typeof n.onDrawForeground, "function");
+  assert.equal(n.onDrawBackground, undefined);
+});
+
+test("conflict guard fails closed only for selected inaccessible fields", () => {
+  const n = node();
+  Object.defineProperty(n.properties, "efssNodeIcon", {
+    get() { throw Error("host getter"); },
+  });
+  assert.equal(appearanceConflict(n, { color: n.color, bgcolor: n.bgcolor }, { color: true }), false);
+  assert.equal(appearanceConflict(n, {}, { icon: true }), true);
+});
