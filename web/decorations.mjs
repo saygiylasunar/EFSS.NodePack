@@ -187,13 +187,17 @@ export function drawNodeIcon(node, ctx) {
  */
 export function appearanceConflict(node, initial, { color = false, icon = false, skin = false, background = false, foreground = false } = {}) {
   if (!node || !initial) return true;
-  return Boolean(
+  try {
+    return Boolean(
     (color && (node.color !== initial.color || node.bgcolor !== initial.bgcolor)) ||
     (icon && node.properties?.efssNodeIcon !== initial.icon) ||
     (skin && node.properties?.efssNodeSkin !== initial.skin) ||
     (background && node.properties?.efssNodeBackground !== initial.background) ||
     (foreground && node.properties?.efssNodeForeground !== initial.foreground)
-  );
+    );
+  } catch {
+    return true;
+  }
 }
 
 /** Compose a node-local title callback for skins and icons without changing native semantics. */
