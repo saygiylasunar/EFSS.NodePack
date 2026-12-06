@@ -117,3 +117,14 @@ test("throwing draft getters and descriptor traps do not suppress independent ed
     assert.equal(getNodeSkin(node)?.id, "fairy-bloom");
   }
 });
+
+test("explicit native refusal of skin and motifs does not prevent independent icon updates", () => {
+  const node = fixture();
+  node.setProperty = function(key, value) {
+    this.properties[key] = value;
+    return key === "efssNodeIcon";
+  };
+  assert.deepEqual(applyAppearanceEdits(node, {
+    icon: "star", skin: "fairy-bloom", background: "fairy-petals", foreground: "fairy-dust",
+  }), { applied: ["icon"], rejected: ["skin", "background", "foreground"] });
+});
