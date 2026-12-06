@@ -60,7 +60,7 @@ export function applyColorPreset(node, presetId) {
   const preset = presetId === null ? null : COLOR_BY_ID.get(presetId);
   try {
     if (typeof node.setColorOption === "function") {
-      node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null);
+      if (node.setColorOption(preset ? { color: preset.color, bgcolor: preset.bgcolor } : null) === false) return false;
     } else {
       // Preflight both fields before writing either one. Inherited read-only
       // descriptors also reject assignment, and inherited writable fields
@@ -101,7 +101,7 @@ export function applyNodeIcon(node, iconId) {
   const value = iconId ?? "";
   try {
     if (typeof node.setProperty === "function") {
-      node.setProperty("efssNodeIcon", value);
+      if (node.setProperty("efssNodeIcon", value) === false) return false;
     } else {
       // Initialize missing metadata only; never replace an existing non-object value.
       if (node.properties == null) {
