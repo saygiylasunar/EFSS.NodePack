@@ -423,3 +423,11 @@ test("inherited setter-backed colors remain compatible with native host objects"
   assert.equal(getColorPreset(node)?.id, "fern");
   assert.equal(Object.hasOwn(node, "color"), false);
 });
+
+test("explicit native refusal is reported even if the requested fields were written", () => {
+  const node = fixture();
+  node.setColorOption = function(option) { Object.assign(this, option); return false; };
+  node.setProperty = function(key, value) { this.properties[key] = value; return false; };
+  assert.equal(applyColorPreset(node, "teal"), false);
+  assert.equal(applyNodeIcon(node, "star"), false);
+});
