@@ -218,6 +218,15 @@ export function composeTitleRenderer(original) {
   };
 }
 
+// A throwing icon accessor must not suppress an independently selected skin.
+function hasTitleDecoration(node) {
+  let icon = false;
+  let skin = false;
+  try { icon = Boolean(getIcon(node)); } catch { /* inaccessible metadata */ }
+  try { skin = Boolean(getNodeSkin(node)); } catch { /* inaccessible metadata */ }
+  return icon || skin;
+}
+
 const titleRenderers = new WeakMap();
 
 /**
@@ -230,7 +239,7 @@ export function syncNodeIconRenderer(node) {
     const previous = titleRenderers.get(node);
     if (previous) {
       if (node.onDrawTitle !== previous.wrapper) return false;
-      if (getIcon(node) || getNodeSkin(node)) return true;
+      if (hasTitleDecoration(node)) return true;
       if (previous.descriptor) {
         Object.defineProperty(node, "onDrawTitle", previous.descriptor);
       } else {
@@ -239,7 +248,7 @@ export function syncNodeIconRenderer(node) {
       titleRenderers.delete(node);
       return true;
     }
-    if (!getIcon(node) && !getNodeSkin(node)) return false;
+    if (!hasTitleDecoration(node)) return false;
     const descriptor = Object.getOwnPropertyDescriptor(node, "onDrawTitle");
     // Accessor-backed callbacks are owned by the host; do not replace them.
     if (descriptor && !("value" in descriptor)) return false;
