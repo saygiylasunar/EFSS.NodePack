@@ -42,7 +42,7 @@ export function applyNodeSkin(node, skinId) {
   const value = skinId ?? "";
   try {
     if (typeof node.setProperty === "function") {
-      node.setProperty("efssNodeSkin", value);
+      if (node.setProperty("efssNodeSkin", value) === false) return false;
     } else if (node.properties == null) {
       node.properties = { efssNodeSkin: value };
     } else {
