@@ -38,7 +38,9 @@ function setAppearanceProperty(node, key, id, known) {
   if (!node || (id !== null && !known.has(id))) return false;
   const value = id ?? "";
   try {
-    if (typeof node.setProperty === "function") node.setProperty(key, value);
+    if (typeof node.setProperty === "function") {
+      if (node.setProperty(key, value) === false) return false;
+    }
     else if (node.properties == null) node.properties = { [key]: value };
     else {
       if (typeof node.properties !== "object" || Array.isArray(node.properties)) return false;
