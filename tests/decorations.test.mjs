@@ -431,3 +431,14 @@ test("explicit native refusal is reported even if the requested fields were writ
   assert.equal(applyColorPreset(node, "teal"), false);
   assert.equal(applyNodeIcon(node, "star"), false);
 });
+
+test("inaccessible icon metadata does not suppress a valid skin callback", () => {
+  const node = fixture();
+  node.properties.efssNodeSkin = "fairy-bloom";
+  Object.defineProperty(node.properties, "efssNodeIcon", {
+    get() { throw new Error("host metadata unavailable"); },
+  });
+  assert.equal(syncNodeIconRenderer(node), true);
+  assert.equal(typeof node.onDrawTitle, "function");
+  assert.equal(syncNodeIconRenderer(node), true);
+});
