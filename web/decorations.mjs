@@ -227,6 +227,14 @@ function hasTitleDecoration(node) {
   return icon || skin;
 }
 
+function hasAccessorCallback(node, field) {
+  for (let owner = node; owner != null; owner = Object.getPrototypeOf(owner)) {
+    const descriptor = Object.getOwnPropertyDescriptor(owner, field);
+    if (descriptor) return !("value" in descriptor);
+  }
+  return false;
+}
+
 const titleRenderers = new WeakMap();
 
 /**
@@ -250,8 +258,8 @@ export function syncNodeIconRenderer(node) {
     }
     if (!hasTitleDecoration(node)) return false;
     const descriptor = Object.getOwnPropertyDescriptor(node, "onDrawTitle");
-    // Accessor-backed callbacks are owned by the host; do not replace them.
-    if (descriptor && !("value" in descriptor)) return false;
+    // Accessor-backed callbacks are owned by the host, including inherited ones.
+    if (hasAccessorCallback(node, "onDrawTitle")) return false;
     const wrapper = composeTitleRenderer(node.onDrawTitle);
     if (descriptor) {
       Object.defineProperty(node, "onDrawTitle", { ...descriptor, value: wrapper });
@@ -306,7 +314,7 @@ function syncLocalRenderer(node, field, registry, enabled, compose) {
     }
     if (!enabled) return false;
     const descriptor = Object.getOwnPropertyDescriptor(node, field);
-    if (descriptor && !("value" in descriptor)) return false;
+    if (hasAccessorCallback(node, field)) return false;
     const wrapper = compose(node[field]);
     if (descriptor) Object.defineProperty(node, field, { ...descriptor, value: wrapper });
     else Object.defineProperty(node, field, {
