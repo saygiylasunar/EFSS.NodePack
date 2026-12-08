@@ -44,6 +44,7 @@ function setAppearanceProperty(node, key, id, known) {
     else if (node.properties == null) node.properties = { [key]: value };
     else {
       if (typeof node.properties !== "object" || Array.isArray(node.properties)) return false;
+      if (!Object.hasOwn(node, "properties")) return false;
       node.properties[key] = value;
     }
     return node.properties?.[key] === value;
