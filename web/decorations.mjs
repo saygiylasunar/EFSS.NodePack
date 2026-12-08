@@ -108,6 +108,7 @@ export function applyNodeIcon(node, iconId) {
         node.properties = { efssNodeIcon: value };
       } else {
         if (typeof node.properties !== "object" || Array.isArray(node.properties)) return false;
+        if (!Object.hasOwn(node, "properties")) return false;
         node.properties.efssNodeIcon = value;
       }
     }
