@@ -128,3 +128,13 @@ test("explicit native refusal of skin and motifs does not prevent independent ic
     icon: "star", skin: "fairy-bloom", background: "fairy-petals", foreground: "fairy-dust",
   }), { applied: ["icon"], rejected: ["skin", "background", "foreground"] });
 });
+
+test("fallback edits cannot mutate a shared inherited property bag", () => {
+  const shared = { unrelated: "keep" };
+  const base = { properties: shared };
+  const first = Object.create(base);
+  const second = Object.create(base);
+  const result = applyAppearanceEdits(first, { icon: "flower", skin: "fairy-bloom", background: "fairy-petals", foreground: "fairy-dust" });
+  assert.deepEqual(result, { applied: [], rejected: ["icon", "skin", "background", "foreground"] });
+  assert.deepEqual(second.properties, { unrelated: "keep" });
+});
