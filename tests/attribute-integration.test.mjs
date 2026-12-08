@@ -191,3 +191,15 @@ test("conflict guard fails closed only for selected inaccessible fields", () => 
   assert.equal(appearanceConflict(n, { color: n.color, bgcolor: n.bgcolor }, { color: true }), false);
   assert.equal(appearanceConflict(n, {}, { icon: true }), true);
 });
+
+test("inherited body and foreground accessors are not shadowed or invoked", () => {
+  let reads = 0;
+  const base = { get onDrawBackground() { reads++; }, get onDrawForeground() { reads++; } };
+  const n = Object.assign(Object.create(base), node());
+  applyBackgroundMotif(n, "fairy-petals");
+  applyForegroundAccent(n, "glass-edge");
+  assert.equal(syncNodeAttributeRenderers(n), false);
+  assert.equal(reads, 0);
+  assert.equal(Object.hasOwn(n, "onDrawBackground"), false);
+  assert.equal(Object.hasOwn(n, "onDrawForeground"), false);
+});
