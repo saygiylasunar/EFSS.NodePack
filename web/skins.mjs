@@ -47,6 +47,7 @@ export function applyNodeSkin(node, skinId) {
       node.properties = { efssNodeSkin: value };
     } else {
       if (typeof node.properties !== "object" || Array.isArray(node.properties)) return false;
+      if (!Object.hasOwn(node, "properties")) return false;
       node.properties.efssNodeSkin = value;
     }
     return node.properties?.efssNodeSkin === value;
