@@ -442,3 +442,13 @@ test("inaccessible icon metadata does not suppress a valid skin callback", () =>
   assert.equal(typeof node.onDrawTitle, "function");
   assert.equal(syncNodeIconRenderer(node), true);
 });
+
+ test("inherited title accessor is never invoked or shadowed during installation", () => {
+  let reads = 0;
+  const base = { get onDrawTitle() { reads++; return () => 1; } };
+  const node = Object.assign(Object.create(base), fixture());
+  applyNodeIcon(node, "flower");
+  assert.equal(syncNodeIconRenderer(node), false);
+  assert.equal(reads, 0);
+  assert.equal(Object.hasOwn(node, "onDrawTitle"), false);
+});
