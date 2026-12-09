@@ -135,3 +135,11 @@ test("long private-use runs remain literal alongside inline code", () => {
   const html = renderMarkdown(run + " `safe`");
   assert.ok(html.includes(run + " <code>safe</code>"));
 });
+
+test("ordered list starts preserve zero and non-one numbering without unsafe attributes", () => {
+  assert.match(renderMarkdown("7. seven\n8. eight"), /<ol start="7">/);
+  assert.match(renderMarkdown("0) zero"), /<ol start="0">/);
+  assert.match(renderMarkdown("999999999999999999999. large"), /<ol>/);
+  assert.match(renderMarkdown("1. first"), /<ol>/);
+  assert.match(renderMarkdown("- item"), /<ul>/);
+});
