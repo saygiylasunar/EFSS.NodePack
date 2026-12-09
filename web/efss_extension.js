@@ -48,6 +48,7 @@ function openEditor(node) {
     return;
   }
 
+  const initialGraph = node.graph;
   const initialMarkdown = String(markdownWidget.value ?? "");
   const initialTitle = String(titleWidget?.value ?? "Workflow note");
   let sourceTouched = false;
@@ -89,6 +90,15 @@ function openEditor(node) {
   const close = () => dialog.close();
   const cancel = makeButton("Cancel", close, "efss-btn efss-btn-ghost");
   const apply = makeButton("Apply to workflow", () => {
+    // A detached node or replaced widget must not receive stale edits.
+    if (node.graph !== initialGraph || (initialGraph &&
+        typeof initialGraph.getNodeById === "function" &&
+        initialGraph.getNodeById(node.id) !== node) ||
+        !node.widgets?.includes(markdownWidget) ||
+        (titleWidget && !node.widgets?.includes(titleWidget))) {
+      status.textContent = "Note is no longer in its original workflow. Close and reopen.";
+      return;
+    }
     // Fail closed rather than overwrite an externally edited workflow value.
     if (String(markdownWidget.value ?? "") !== initialMarkdown ||
         String(titleWidget?.value ?? "Workflow note") !== initialTitle) {
