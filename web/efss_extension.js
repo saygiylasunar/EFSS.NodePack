@@ -88,6 +88,8 @@ function openEditor(node) {
   const status = elt("span", "efss-dialog-status");
   const controls = elt("div", "efss-dialog-controls");
   const close = () => dialog.close();
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
   const cancel = makeButton("Cancel", close, "efss-btn efss-btn-ghost");
   const apply = makeButton("Apply to workflow", () => {
     // A detached node or replaced widget must not receive stale edits.
@@ -203,10 +205,14 @@ function openEditor(node) {
     dialog.remove();
   }, { once: true });
   updatePreview();
-  if (typeof dialog.showModal === "function") {
+  try {
+    if (typeof dialog.showModal !== "function") throw new Error("Native dialog API unavailable");
     dialog.showModal();
-  } else {
-    dialog.setAttribute("open", "");
+  } catch {
+    openDialogs.delete(node);
+    dialog.remove();
+    console.warn("[EFSS] Markdown editor requires the native dialog API.");
+    return;
   }
   sourceInput.focus();
 }
