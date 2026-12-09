@@ -99,7 +99,11 @@ export function renderMarkdown(source, maxChars = 120000) {
     ? Math.max(0, Math.min(Math.trunc(requestedCap), 500000))
     : 120000;
   const truncated = original.length > cap;
-  const text = original.slice(0, cap).replace(/\r\n?/g, "\n");
+  // Do not cut a UTF-16 surrogate pair at the preview boundary.
+  let end = Math.min(original.length, cap);
+  if (end > 0 && end < original.length && /[\uD800-\uDBFF]/.test(original[end - 1]) &&
+      /[\uDC00-\uDFFF]/.test(original[end])) end--;
+  const text = original.slice(0, end).replace(/\r\n?/g, "\n");
   const lines = text.split("\n");
   const result = [];
   let i = 0;
