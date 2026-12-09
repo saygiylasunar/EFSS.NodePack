@@ -82,7 +82,10 @@ function renderList(lines, start, ordered) {
     i++;
   }
   const tag = ordered ? "ol" : "ul";
-  return { html: "<" + tag + ">" + parts.join("") + "</" + tag + ">", end: i };
+  const startNumber = ordered ? Number(lines[start].match(/^\s{0,3}(\d+)/)?.[1]) : 1;
+  const startAttribute = ordered && Number.isSafeInteger(startNumber) && startNumber >= 0 && startNumber <= 2147483647 && startNumber !== 1
+    ? ' start="' + startNumber + '"' : "";
+  return { html: "<" + tag + startAttribute + ">" + parts.join("") + "</" + tag + ">", end: i };
 }
 
 /**
