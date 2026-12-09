@@ -143,3 +143,10 @@ test("ordered list starts preserve zero and non-one numbering without unsafe att
   assert.match(renderMarkdown("1. first"), /<ol>/);
   assert.match(renderMarkdown("- item"), /<ul>/);
 });
+
+test("preview truncation does not split an emoji surrogate pair", () => {
+  const source = "a🧪b";
+  assert.match(renderMarkdown(source, 2), /<p>a<\/p>/);
+  assert.match(renderMarkdown(source, 3), /<p>a🧪<\/p>/);
+  assert.equal(source, "a🧪b");
+});
