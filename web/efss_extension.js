@@ -112,21 +112,27 @@ function openEditor(node) {
       : initialMarkdown;
     const markdownChanged = next !== initialMarkdown;
     const titleChanged = Boolean(titleWidget && titleInput.value !== initialTitle);
-    if (markdownChanged) {
-      const prior = markdownWidget.value;
-      markdownWidget.value = next;
-      markdownWidget.callback?.(next);
-      node.onWidgetChanged?.("markdown", next, prior, markdownWidget);
-    }
-    if (titleChanged) {
-      const prior = titleWidget.value;
-      titleWidget.value = titleInput.value;
-      titleWidget.callback?.(titleWidget.value);
-      node.onWidgetChanged?.("title", titleWidget.value, prior, titleWidget);
-    }
-    if (markdownChanged || titleChanged) {
-      node.setDirtyCanvas?.(true, true);
-      app.graph?.change?.();
+    const graph = node.graph;
+    if (markdownChanged || titleChanged) graph?.beforeChange?.(node);
+    try {
+      if (markdownChanged) {
+        const prior = markdownWidget.value;
+        markdownWidget.value = next;
+        markdownWidget.callback?.(next);
+        node.onWidgetChanged?.("markdown", next, prior, markdownWidget);
+      }
+      if (titleChanged) {
+        const prior = titleWidget.value;
+        titleWidget.value = titleInput.value;
+        titleWidget.callback?.(titleWidget.value);
+        node.onWidgetChanged?.("title", titleWidget.value, prior, titleWidget);
+      }
+    } finally {
+      if (markdownChanged || titleChanged) {
+        graph?.afterChange?.();
+        node.setDirtyCanvas?.(true, true);
+        graph?.change?.();
+      }
     }
     close();
   }, "efss-btn efss-btn-primary");
