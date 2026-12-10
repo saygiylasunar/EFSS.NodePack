@@ -49,10 +49,16 @@ export function getIcon(node) {
 }
 
 export function getColorPreset(node) {
-  if (!node || !node.color || !node.bgcolor) return null;
-  return COLOR_PRESETS.find((preset) =>
-    preset.color === node.color && preset.bgcolor === node.bgcolor
-  ) ?? null;
+  try {
+    const color = node?.color;
+    const bgcolor = node?.bgcolor;
+    if (!color || !bgcolor) return null;
+    return COLOR_PRESETS.find((preset) =>
+      preset.color === color && preset.bgcolor === bgcolor
+    ) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function applyColorPreset(node, presetId) {
