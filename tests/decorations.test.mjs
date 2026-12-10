@@ -452,3 +452,25 @@ test("inaccessible icon metadata does not suppress a valid skin callback", () =>
   assert.equal(reads, 0);
   assert.equal(Object.hasOwn(node, "onDrawTitle"), false);
 });
+
+test("preset lookup reads native color fields once and isolates throwing getters", () => {
+  let headerReads = 0, bodyReads = 0;
+  const preset = COLOR_PRESETS[0];
+  const node = {
+    get color() { headerReads++; return preset.color; },
+    get bgcolor() { bodyReads++; return preset.bgcolor; },
+  };
+  assert.equal(getColorPreset(node), preset);
+  assert.deepEqual([headerReads, bodyReads], [1, 1]);
+  for (const key of ["color", "bgcolor"]) {
+    const broken = { color: preset.color, bgcolor: preset.bgcolor };
+    Object.defineProperty(broken, key, { get() { throw Error("unavailable"); } });
+    assert.equal(getColorPreset(broken), null);
+  }
+});
+
+test("icon lookup and direct drawing tolerate inaccessible metadata", () => {
+  const node = { get properties() { throw Error("unavailable"); } };
+  assert.equal(getIcon(node), null);
+  assert.equal(drawNodeIcon(node, { save() { assert.fail("must not draw"); } }), false);
+});
