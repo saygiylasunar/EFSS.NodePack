@@ -44,8 +44,12 @@ export function nodeIdLabel(node) {
 }
 
 export function getIcon(node) {
-  const iconId = node?.properties?.efssNodeIcon;
-  return ICON_BY_ID.get(iconId) ?? null;
+  try {
+    const iconId = node?.properties?.efssNodeIcon;
+    return ICON_BY_ID.get(iconId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function getColorPreset(node) {
