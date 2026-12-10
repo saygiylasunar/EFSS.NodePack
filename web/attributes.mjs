@@ -27,8 +27,15 @@ const accentMap = new Map(FOREGROUND_ACCENTS.map((item) => [item.id, item]));
 const fontMap = new Map(PANEL_FONTS.map((item) => [item.id, item]));
 
 export const safePanelFont = (id) => fontMap.has(id) ? id : "system";
-export const getBackgroundMotif = (node) => motifMap.get(node?.properties?.efssNodeBackground) ?? null;
-export const getForegroundAccent = (node) => accentMap.get(node?.properties?.efssNodeForeground) ?? null;
+function readAppearanceProperty(node, key, known) {
+  try {
+    return known.get(node?.properties?.[key]) ?? null;
+  } catch {
+    return null;
+  }
+}
+export const getBackgroundMotif = (node) => readAppearanceProperty(node, "efssNodeBackground", motifMap);
+export const getForegroundAccent = (node) => readAppearanceProperty(node, "efssNodeForeground", accentMap);
 
 /**
  * Metadata is the only serialized change. Native setters always get first say.
