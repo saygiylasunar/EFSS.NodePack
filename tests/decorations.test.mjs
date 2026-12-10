@@ -474,3 +474,18 @@ test("icon lookup and direct drawing tolerate inaccessible metadata", () => {
   assert.equal(getIcon(node), null);
   assert.equal(drawNodeIcon(node, { save() { assert.fail("must not draw"); } }), false);
 });
+
+test("inaccessible skin and attribute metadata do not block independent decorations", async () => {
+  const { getNodeSkin, drawNodeSkin } = await import("../web/skins.mjs");
+  const { getBackgroundMotif, getForegroundAccent, drawNodeBackground } = await import("../web/attributes.mjs");
+  const node = { properties: { efssNodeForeground: "jade-corners", efssNodeIcon: "star" } };
+  for (const key of ["efssNodeSkin", "efssNodeBackground"]) {
+    Object.defineProperty(node.properties, key, { get() { throw Error("unavailable"); } });
+  }
+  assert.equal(getNodeSkin(node), null);
+  assert.equal(getBackgroundMotif(node), null);
+  assert.equal(drawNodeSkin(node, {}), false);
+  assert.equal(drawNodeBackground(node, {}), false);
+  assert.equal(getForegroundAccent(node).id, "jade-corners");
+  assert.equal(getIcon(node).id, "star");
+});
