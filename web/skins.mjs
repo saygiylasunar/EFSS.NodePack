@@ -32,8 +32,12 @@ export const SKIN_PRESETS = Object.freeze([
 const BY_ID = new Map(SKIN_PRESETS.map((skin) => [skin.id, skin]));
 
 export function getNodeSkin(node) {
-  const id = node?.properties?.efssNodeSkin;
-  return BY_ID.get(id) ?? null;
+  try {
+    const id = node?.properties?.efssNodeSkin;
+    return BY_ID.get(id) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Only known style IDs can be persisted; arbitrary CSS/HTML is never accepted. */
