@@ -361,7 +361,12 @@ app.registerExtension({
     syncNodeAttributeRenderers(node);
   },
   getNodeMenuItems(node) {
-    if (!node || node.id === undefined) return [];
+    try {
+      if (!node || node.id === undefined) return [];
+    } catch {
+      // An inaccessible host identifier must not break the native context menu.
+      return [];
+    }
     return [
       null,
       {
