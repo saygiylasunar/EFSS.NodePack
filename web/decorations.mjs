@@ -18,6 +18,10 @@ export const COLOR_PRESETS = Object.freeze([
   Object.freeze({ id: "orchid", name: "Orchid", color: "#794567", bgcolor: "#281e2c" }),
   Object.freeze({ id: "blossom", name: "Blossom", color: "#8b496b", bgcolor: "#382331" }),
   Object.freeze({ id: "fern", name: "Fern", color: "#38634b", bgcolor: "#192b20" }),
+  Object.freeze({ id: "lagoon", name: "Lagoon", color: "#327d91", bgcolor: "#12323d" }),
+  Object.freeze({ id: "wisteria", name: "Wisteria", color: "#7665a8", bgcolor: "#29243f" }),
+  Object.freeze({ id: "moss", name: "Moss", color: "#657b42", bgcolor: "#26321b" }),
+  Object.freeze({ id: "coral", name: "Coral", color: "#a45d58", bgcolor: "#402725" }),
 ]);
 
 export const ICON_PRESETS = Object.freeze([
