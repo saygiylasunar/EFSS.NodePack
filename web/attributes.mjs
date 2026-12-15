@@ -118,6 +118,15 @@ export function drawNodeBackground(node, ctx) {
         ctx.fillRect(x - r * .12, y - r, r * .24, r * 2);
         ctx.fillRect(x - r, y - r * .12, r * 2, r * .24);
       }
+    } else if (motif.id === "fairy-petals" && typeof ctx.ellipse === "function") {
+      for (const [x, y, r] of dots) {
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .65, r * .32, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     } else if (typeof ctx.ellipse === "function") {
       for (const [x, y, r] of dots) {
         ctx.beginPath();
