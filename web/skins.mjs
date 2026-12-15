@@ -23,6 +23,11 @@ export const SKIN_PRESETS = Object.freeze([
     motif: "bubbles",
   }),
   Object.freeze({
+    id: "sunset-glass", name: "Sunset Glass", detail: "Copper · warm glass reflections",
+    base: "#432a24", accent: "#ffb778", edge: "#ffe2b4", shine: "rgba(255, 211, 155, .18)",
+    motif: "stars",
+  }),
+  Object.freeze({
     id: "fairy-bloom", name: "Fairy Bloom", detail: "Forest · orchid · rose petals",
     base: "#2f2039", accent: "#f0a9de", edge: "#e5c4ff", shine: "rgba(255, 207, 240, .18)",
     motif: "petals",
