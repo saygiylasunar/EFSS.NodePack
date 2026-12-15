@@ -132,6 +132,14 @@ export function drawNodeBackground(node, ctx) {
         ctx.beginPath();
         ctx.ellipse(x, y, r * 1.4, r * .57, -.64, 0, Math.PI * 2);
         ctx.fill();
+        if (motif.id === "forest-leaves" && typeof ctx.moveTo === "function" && typeof ctx.lineTo === "function" && typeof ctx.stroke === "function") {
+          ctx.beginPath();
+          ctx.moveTo(x - r, y + r * .7);
+          ctx.lineTo(x + r, y - r * .7);
+          ctx.globalAlpha = .45;
+          ctx.stroke();
+          ctx.globalAlpha = .22;
+        }
       }
     } else {
       for (const [x, y, r] of dots) {
