@@ -34,6 +34,12 @@ export const ICON_PRESETS = Object.freeze([
   Object.freeze({ id: "process", name: "Process", glyph: "⚙" }),
   Object.freeze({ id: "flower", name: "Flower", glyph: "✿" }),
   Object.freeze({ id: "sparkle", name: "Sparkle", glyph: "✦" }),
+  Object.freeze({ id: "input", name: "Input", glyph: "↘" }),
+  Object.freeze({ id: "text", name: "Text", glyph: "T" }),
+  Object.freeze({ id: "audio", name: "Audio", glyph: "♫" }),
+  Object.freeze({ id: "video", name: "Video", glyph: "▶" }),
+  Object.freeze({ id: "check", name: "Complete", glyph: "✓" }),
+  Object.freeze({ id: "experiment", name: "Experiment", glyph: "⚗" }),
 ]);
 
 const COLOR_BY_ID = new Map(COLOR_PRESETS.map((preset) => [preset.id, preset]));
