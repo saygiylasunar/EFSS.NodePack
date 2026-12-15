@@ -14,6 +14,7 @@ export const BACKGROUND_MOTIFS = Object.freeze([
 export const FOREGROUND_ACCENTS = Object.freeze([
   Object.freeze({ id: "glass-edge", name: "Glass Edge", label: "Crystal side reflection", color: "#b4f5fd" }),
   Object.freeze({ id: "fairy-dust", name: "Fairy Dust", label: "Small rose-gold sparkles", color: "#ffcedd" }),
+  Object.freeze({ id: "amber-meter", name: "Amber Meter", label: "Warm segmented edge", color: "#ffd08a" }),
   Object.freeze({ id: "jade-corners", name: "Jade Corners", label: "Botanical corner glints", color: "#c2f6cd" }),
 ]);
 
@@ -152,6 +153,11 @@ export function drawNodeForeground(node, ctx) {
     ctx.fillRect(2, Math.max(8, height - 30), 1, 22);
     if (accent.id === "glass-edge") {
       ctx.fillRect(4, height - 2, Math.min(48, width * .27), 1);
+    } else if (accent.id === "amber-meter") {
+      for (let i = 0; i < 5; i++) {
+        ctx.globalAlpha = .22 + i * .1;
+        ctx.fillRect(5 + i * 7, height - 3, 5, 1);
+      }
     } else if (accent.id === "fairy-dust") {
       ctx.fillRect(8, height - 8, 4, 1);
       ctx.fillRect(10, height - 10, 1, 5);
