@@ -137,6 +137,14 @@ export function renderMarkdown(source, maxChars = 120000) {
     }
     if (RULE.test(line)) { result.push("<hr>"); i++; continue; }
 
+    const underline = lines[i + 1]?.match(/^ {0,3}(=+|-+)[ \t]*$/);
+    if (underline && !startsBlock(line) && !/^ {4}|^\t/.test(line)) {
+      const level = underline[1][0] === "=" ? 1 : 2;
+      result.push("<h" + level + ">" + renderInline(line.trim()) + "</h" + level + ">");
+      i += 2;
+      continue;
+    }
+
     const quote = line.match(QUOTE);
     if (quote) {
       const calloutMatch = quote[1].match(/^\[!([A-Za-z]+)\]\s*(.*)$/);
