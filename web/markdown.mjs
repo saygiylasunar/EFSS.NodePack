@@ -131,7 +131,7 @@ export function renderMarkdown(source, maxChars = 120000) {
     const heading = line.match(HEADING);
     if (heading) {
       const level = heading[1].length;
-      result.push("<h" + level + ">" + renderInline(heading[2]) + "</h" + level + ">");
+      result.push("<h" + level + ">" + renderInline(heading[2].replace(/[ \t]+#+[ \t]*$/, "")) + "</h" + level + ">");
       i++;
       continue;
     }
