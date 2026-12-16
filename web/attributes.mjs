@@ -85,7 +85,8 @@ export function drawNodeBackground(node, ctx) {
   ctx.save();
   try {
     ctx.shadowColor = "transparent";
-    ctx.globalAlpha = .22;
+    const inheritedAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = inheritedAlpha * .22;
     ctx.fillStyle = motif.color;
     ctx.strokeStyle = motif.color;
     ctx.lineWidth = .9;
@@ -146,9 +147,9 @@ export function drawNodeBackground(node, ctx) {
           ctx.beginPath();
           ctx.moveTo(x - r, y + r * .7);
           ctx.lineTo(x + r, y - r * .7);
-          ctx.globalAlpha = .45;
+          ctx.globalAlpha = inheritedAlpha * .45;
           ctx.stroke();
-          ctx.globalAlpha = .22;
+          ctx.globalAlpha = inheritedAlpha * .22;
         }
       }
     } else {
@@ -175,14 +176,15 @@ export function drawNodeForeground(node, ctx) {
   ctx.save();
   try {
     ctx.shadowColor = "transparent";
-    ctx.globalAlpha = accent.id === "fairy-dust" ? .58 : .4;
+    const inheritedAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = inheritedAlpha * (accent.id === "fairy-dust" ? .58 : .4);
     ctx.fillStyle = accent.color;
     ctx.fillRect(2, Math.max(8, height - 30), 1, 22);
     if (accent.id === "glass-edge") {
       ctx.fillRect(4, height - 2, Math.min(48, width * .27), 1);
     } else if (accent.id === "amber-meter") {
       for (let i = 0; i < 5; i++) {
-        ctx.globalAlpha = .22 + i * .1;
+        ctx.globalAlpha = inheritedAlpha * (.22 + i * .1);
         ctx.fillRect(5 + i * 7, height - 3, 5, 1);
       }
     } else if (accent.id === "fairy-dust") {
