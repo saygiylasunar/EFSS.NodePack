@@ -8,6 +8,7 @@ export const BACKGROUND_MOTIFS = Object.freeze([
   Object.freeze({ id: "fairy-petals", name: "Fairy Petals", label: "Tiny orchid petals", color: "#f5addd" }),
   Object.freeze({ id: "forest-leaves", name: "Forest Leaves", label: "Soft fern silhouettes", color: "#9be2b4" }),
   Object.freeze({ id: "circuit-grid", name: "Circuit Grid", label: "Fine electronic traces", color: "#8ce9e0" }),
+  Object.freeze({ id: "rain-ripples", name: "Rain Ripples", label: "Quiet concentric water rings", color: "#a9d9ff" }),
   Object.freeze({ id: "night-stars", name: "Night Stars", label: "Fine distant starlight", color: "#cfcdff" }),
 ]);
 
@@ -106,6 +107,15 @@ export function drawNodeBackground(node, ctx) {
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.stroke();
+      }
+    } else if (motif.id === "rain-ripples") {
+      if (typeof ctx.ellipse !== "function" || typeof ctx.stroke !== "function") return false;
+      for (const [x, y, r] of dots) {
+        for (const scale of [1, .55]) {
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * scale, r * scale * .45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     } else if (motif.id === "circuit-grid") {
       for (const [x, y, r] of dots) {
