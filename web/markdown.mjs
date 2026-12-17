@@ -71,12 +71,12 @@ function renderList(lines, start, ordered) {
   while (i < lines.length) {
     const match = lines[i].match(pattern);
     if (!match) break;
-    const task = !ordered && match[1].match(/^\[([ xX])\]\s+(.*)$/);
+    const task = !ordered && match[1].match(/^\[([ xX])\](?:\s+(.*))?$/);
     if (task) {
       const done = task[1].toLowerCase() === "x";
       parts.push('<li class="efss-task"><span aria-label="' +
         (done ? "Completed" : "Not completed") + '">' +
-        (done ? "☑" : "☐") + "</span> " + renderInline(task[2]) + "</li>");
+        (done ? "☑" : "☐") + "</span> " + renderInline(task[2] ?? "") + "</li>");
     } else {
       parts.push("<li>" + renderInline(match[1]) + "</li>");
     }
