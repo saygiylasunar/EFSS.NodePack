@@ -26,9 +26,11 @@ export function renderInline(source) {
   let text = escapeHtml(input);
 
   // Protected tokens prevent formatting inside links and code spans.
-  text = text.replace(/(\x60+)([^\n]*?)\1/g, (_, marks, code) =>
-    protect("<code>" + code + "</code>")
-  );
+  text = text.replace(/(?<!\x60)(\x60+)(?!\x60)([^\n]*?)(?<!\x60)\1(?!\x60)/g, (_, marks, code) => {
+    // Only equal-length delimiter runs close a code span.
+    const normalized = /^ .* $/.test(code) && /[^ ]/.test(code) ? code.slice(1, -1) : code;
+    return protect("<code>" + normalized + "</code>");
+  });
   text = text.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/gi,
     (match, label, url) =>
       /^https?:\/\//i.test(url)
