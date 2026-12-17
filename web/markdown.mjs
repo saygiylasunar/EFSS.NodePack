@@ -31,6 +31,12 @@ export function renderInline(source) {
     const normalized = /^ .* $/.test(code) && /[^ ]/.test(code) ? code.slice(1, -1) : code;
     return protect("<code>" + normalized + "</code>");
   });
+  // Render HTTP(S) angle-bracket autolinks without enabling raw HTML.
+  text = text.replace(/&lt;(https?:\/\/[^\s<>]+?)&gt;/gi, (match, url) =>
+    url.includes(sentinel) || /&(?:lt|gt|quot|#39);/i.test(url)
+      ? match
+      : protect('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>")
+  );
   text = text.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/gi,
     (match, label, url) =>
       /^https?:\/\//i.test(url)
