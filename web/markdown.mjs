@@ -125,7 +125,9 @@ export function renderMarkdown(source, maxChars = 120000) {
         code.push(lines[i++]);
       }
       if (i < lines.length) i++;
-      result.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+      const language = fence[2].trim().split(/\s+/)[0];
+      const languageClass = /^[a-zA-Z0-9_+-]{1,40}$/.test(language) ? ' class="language-' + language + '"' : "";
+      result.push("<pre><code" + languageClass + ">" + escapeHtml(code.join("\n")) + "</code></pre>");
       continue;
     }
 
