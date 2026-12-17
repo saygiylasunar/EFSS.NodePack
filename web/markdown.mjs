@@ -71,7 +71,7 @@ function renderList(lines, start, ordered) {
   while (i < lines.length) {
     const match = lines[i].match(pattern);
     if (!match) break;
-    const task = !ordered && match[1].match(/^\[([ xX])\](?:\s+(.*))?$/);
+    const task = match[1].match(/^\[([ xX])\](?:\s+(.*))?$/);
     if (task) {
       const done = task[1].toLowerCase() === "x";
       parts.push('<li class="efss-task"><span aria-label="' +
