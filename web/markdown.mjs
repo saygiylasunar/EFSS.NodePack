@@ -37,6 +37,7 @@ export function renderInline(source) {
         : match
   );
 
+  text = text.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
   text = text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/(^|[^\p{L}\p{N}_])__([^_\n]+)__(?![\p{L}\p{N}_])/gu, "$1<strong>$2</strong>");
   text = text.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
