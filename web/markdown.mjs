@@ -78,7 +78,7 @@ function renderList(lines, start, ordered) {
   let i = start;
   while (i < lines.length) {
     const match = lines[i].match(pattern);
-    if (!match) break;
+    if (!match || RULE.test(lines[i])) break;
     const task = match[1].match(/^\[([ xX])\](?:\s+(.*))?$/);
     if (task) {
       const done = task[1].toLowerCase() === "x";
