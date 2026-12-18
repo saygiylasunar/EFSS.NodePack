@@ -59,7 +59,7 @@ export function renderInline(source) {
 }
 
 const CALLOUTS = new Set(["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]);
-const FENCE = /^\s{0,3}(\x60{3,}|~{3,})(.*)$/;
+const FENCE = /^ {0,3}(\x60{3,}(?!\x60)(?=[^\x60]*$)|~{3,})(.*)$/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)$/;
 const RULE = /^[ \t]{0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
 const BULLET = /^\s{0,3}[-*+]\s+(.*)$/;
@@ -128,7 +128,7 @@ export function renderMarkdown(source, maxChars = 120000) {
       const count = fence[1].length;
       const code = [];
       i++;
-      const close = new RegExp("^\\s{0,3}" + (mark === "\x60" ? "\\x60" : "~") +
+      const close = new RegExp("^ {0,3}" + (mark === "\x60" ? "\\x60" : "~") +
         "{" + count + ",}\\s*$");
       while (i < lines.length && !close.test(lines[i])) {
         code.push(lines[i++]);
