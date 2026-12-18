@@ -215,3 +215,10 @@
   .efss-dialog-footer { flex-wrap: wrap; }
   .efss-dialog-controls { margin-left: auto; }
 }
+
+/* Keep keyboard controls reachable on short viewports and at high zoom. */
+@media (max-height: 520px) {
+  .efss-md-dialog { overflow: auto; }
+  .efss-dialog-shell { height: auto; min-height: 0; grid-template-rows: auto auto auto minmax(240px, 1fr) auto; }
+  .efss-editor-regions { min-height: 240px; }
+}
