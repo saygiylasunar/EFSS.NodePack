@@ -149,6 +149,18 @@ export function renderMarkdown(source, maxChars = 120000) {
     }
     if (RULE.test(line)) { result.push("<hr>"); i++; continue; }
 
+    // Four-space or tab-indented code is literal, not inline Markdown.
+    if (/^(?: {4}|\t)/.test(line)) {
+      const code = [];
+      while (i < lines.length) {
+        if (/^(?: {4}|\t)/.test(lines[i])) code.push(lines[i++].replace(/^(?: {4}|\t)/, ""));
+        else if (!lines[i].trim() && /^(?: {4}|\t)/.test(lines[i + 1] ?? "")) { code.push(""); i++; }
+        else break;
+      }
+      result.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+      continue;
+    }
+
     const underline = lines[i + 1]?.match(/^ {0,3}(=+|-+)[ \t]*$/);
     if (underline && !startsBlock(line) && !/^ {4}|^\t/.test(line)) {
       const level = underline[1][0] === "=" ? 1 : 2;
