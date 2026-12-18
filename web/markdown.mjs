@@ -59,7 +59,7 @@ export function renderInline(source) {
 
 const CALLOUTS = new Set(["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]);
 const FENCE = /^\s{0,3}(\x60{3,}|~{3,})(.*)$/;
-const HEADING = /^\s{0,3}(#{1,6})\s+(.+)$/;
+const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)$/;
 const RULE = /^[ \t]{0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
 const BULLET = /^\s{0,3}[-*+]\s+(.*)$/;
 const NUMBERED = /^\s{0,3}\d+[.)]\s+(.*)$/;
@@ -142,7 +142,7 @@ export function renderMarkdown(source, maxChars = 120000) {
     const heading = line.match(HEADING);
     if (heading) {
       const level = heading[1].length;
-      result.push("<h" + level + ">" + renderInline(heading[2].replace(/[ \t]+#+[ \t]*$/, "")) + "</h" + level + ">");
+      result.push("<h" + level + ">" + renderInline((heading[2] ?? "").replace(/(?:^|[ \t]+)#+[ \t]*$/, "")) + "</h" + level + ">");
       i++;
       continue;
     }
