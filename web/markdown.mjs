@@ -41,6 +41,7 @@ export function renderInline(source) {
     (match, label, url) =>
       /^https?:\/\//i.test(url)
         && !url.includes(sentinel)
+        && !Array.from(label.matchAll(tokenPattern)).some((token) => protectedFragments[Number(token[1])]?.startsWith("<a "))
         ? protect('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label.replace(tokenPattern, (token, index) => protectedFragments[Number(index)] ?? token) + "</a>")
         : match
   );
