@@ -62,9 +62,9 @@ const CALLOUTS = new Set(["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]);
 const FENCE = /^ {0,3}(\x60{3,}(?!\x60)(?=[^\x60]*$)|~{3,})(.*)$/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)$/;
 const RULE = /^[ \t]{0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
-const BULLET = /^\s{0,3}[-*+]\s+(.*)$/;
-const NUMBERED = /^\s{0,3}\d+[.)]\s+(.*)$/;
-const QUOTE = /^\s{0,3}>\s?(.*)$/;
+const BULLET = /^ {0,3}[-*+][ \t]+(.*)$/;
+const NUMBERED = /^ {0,3}\d{1,9}[.)][ \t]+(.*)$/;
+const QUOTE = /^ {0,3}>[ \t]?(.*)$/;
 
 function startsBlock(line) {
   return Boolean(
