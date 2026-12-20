@@ -127,11 +127,12 @@ export function renderMarkdown(source, maxChars = 120000) {
       const mark = fence[1][0];
       const count = fence[1].length;
       const code = [];
+      const indent = line.match(/^ */)[0].length;
       i++;
       const close = new RegExp("^ {0,3}" + (mark === "\x60" ? "\\x60" : "~") +
         "{" + count + ",}\\s*$");
       while (i < lines.length && !close.test(lines[i])) {
-        code.push(lines[i++]);
+        code.push(lines[i++].replace(new RegExp("^ {0," + indent + "}"), ""));
       }
       if (i < lines.length) i++;
       const language = fence[2].trim().split(/\s+/)[0];
